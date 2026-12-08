@@ -35,6 +35,7 @@ async fn checkout_sessions_preview() {
         .checkout_sessions()
         .preview()
         .body(Default::default())
+        .query(serde_json::json!({}))
         .await;
 }
 
@@ -121,6 +122,7 @@ async fn subscriptions_retrieve() {
         .subscriptions()
         .retrieve()
         .subscription_id(subscription_id)
+        .query(serde_json::json!({}))
         .await;
 }
 
@@ -998,6 +1000,21 @@ async fn payouts_breakup_details_download_csv() {
 }
 
 #[tokio::test]
+async fn payouts_breakup_details_download_xlsx() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let payout_id = "payout_id";
+    let _ = client
+        .payouts()
+        .breakup()
+        .details()
+        .download_xlsx()
+        .payout_id(payout_id)
+        .await;
+}
+
+#[tokio::test]
 async fn products_create() {
     let Some(client) = make_client() else {
         return;
@@ -1011,7 +1028,12 @@ async fn products_retrieve() {
         return;
     };
     let id = "id";
-    let _ = client.products().retrieve().id(id).await;
+    let _ = client
+        .products()
+        .retrieve()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
 }
 
 #[tokio::test]
@@ -1065,6 +1087,54 @@ async fn products_update_files() {
         .update_files()
         .id(id)
         .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn products_translations_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .products()
+        .translations()
+        .update()
+        .id(id)
+        .locale(locale)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn products_translations_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .products()
+        .translations()
+        .list()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn products_translations_delete() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .products()
+        .translations()
+        .delete()
+        .id(id)
+        .locale(locale)
         .await;
 }
 
@@ -1190,6 +1260,14 @@ async fn products_localized_prices_archive() {
 }
 
 #[tokio::test]
+async fn misc_list_locales() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client.misc().list_locales().await;
+}
+
+#[tokio::test]
 async fn misc_list_supported_countries() {
     let Some(client) = make_client() else {
         return;
@@ -1268,7 +1346,12 @@ async fn addons_retrieve() {
         return;
     };
     let id = "id";
-    let _ = client.addons().retrieve().id(id).await;
+    let _ = client
+        .addons()
+        .retrieve()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
 }
 
 #[tokio::test]
@@ -1318,6 +1401,54 @@ async fn addons_update_images() {
     };
     let id = "id";
     let _ = client.addons().update_images().id(id).await;
+}
+
+#[tokio::test]
+async fn addons_translations_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .addons()
+        .translations()
+        .update()
+        .id(id)
+        .locale(locale)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn addons_translations_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .addons()
+        .translations()
+        .list()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn addons_translations_delete() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .addons()
+        .translations()
+        .delete()
+        .id(id)
+        .locale(locale)
+        .await;
 }
 
 #[tokio::test]
@@ -1380,6 +1511,30 @@ async fn brands_update_images() {
     };
     let id = "id";
     let _ = client.brands().update_images().id(id).await;
+}
+
+#[tokio::test]
+async fn brands_policies_retrieve() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.brands().policies().retrieve().id(id).await;
+}
+
+#[tokio::test]
+async fn brands_policies_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .brands()
+        .policies()
+        .update()
+        .id(id)
+        .body(Default::default())
+        .await;
 }
 
 #[tokio::test]
@@ -1519,7 +1674,12 @@ async fn meters_retrieve() {
         return;
     };
     let id = "id";
-    let _ = client.meters().retrieve().id(id).await;
+    let _ = client
+        .meters()
+        .retrieve()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
 }
 
 #[tokio::test]
@@ -1563,6 +1723,54 @@ async fn meters_unarchive() {
 }
 
 #[tokio::test]
+async fn meters_translations_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .meters()
+        .translations()
+        .update()
+        .id(id)
+        .locale(locale)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn meters_translations_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .meters()
+        .translations()
+        .list()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn meters_translations_delete() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .meters()
+        .translations()
+        .delete()
+        .id(id)
+        .locale(locale)
+        .await;
+}
+
+#[tokio::test]
 async fn balances_retrieve_ledger() {
     let Some(client) = make_client() else {
         return;
@@ -1592,7 +1800,12 @@ async fn credit_entitlements_retrieve() {
         return;
     };
     let id = "id";
-    let _ = client.credit_entitlements().retrieve().id(id).await;
+    let _ = client
+        .credit_entitlements()
+        .retrieve()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
 }
 
 #[tokio::test]
@@ -1637,6 +1850,54 @@ async fn credit_entitlements_undelete() {
     };
     let id = "id";
     let _ = client.credit_entitlements().undelete().id(id).await;
+}
+
+#[tokio::test]
+async fn credit_entitlements_translations_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .credit_entitlements()
+        .translations()
+        .update()
+        .id(id)
+        .locale(locale)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn credit_entitlements_translations_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .credit_entitlements()
+        .translations()
+        .list()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn credit_entitlements_translations_delete() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .credit_entitlements()
+        .translations()
+        .delete()
+        .id(id)
+        .locale(locale)
+        .await;
 }
 
 #[tokio::test]
@@ -1739,7 +2000,12 @@ async fn entitlements_retrieve() {
         return;
     };
     let id = "id";
-    let _ = client.entitlements().retrieve().id(id).await;
+    let _ = client
+        .entitlements()
+        .retrieve()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
 }
 
 #[tokio::test]
@@ -1775,6 +2041,54 @@ async fn entitlements_delete() {
     };
     let id = "id";
     let _ = client.entitlements().delete().id(id).await;
+}
+
+#[tokio::test]
+async fn entitlements_translations_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .entitlements()
+        .translations()
+        .update()
+        .id(id)
+        .locale(locale)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn entitlements_translations_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .entitlements()
+        .translations()
+        .list()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn entitlements_translations_delete() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .entitlements()
+        .translations()
+        .delete()
+        .id(id)
+        .locale(locale)
+        .await;
 }
 
 #[tokio::test]
@@ -1866,7 +2180,12 @@ async fn product_collections_retrieve() {
         return;
     };
     let id = "id";
-    let _ = client.product_collections().retrieve().id(id).await;
+    let _ = client
+        .product_collections()
+        .retrieve()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
 }
 
 #[tokio::test]
@@ -1924,6 +2243,54 @@ async fn product_collections_update_images() {
         .update_images()
         .id(id)
         .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn product_collections_translations_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .product_collections()
+        .translations()
+        .update()
+        .id(id)
+        .locale(locale)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn product_collections_translations_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .product_collections()
+        .translations()
+        .list()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn product_collections_translations_delete() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let locale = "locale";
+    let _ = client
+        .product_collections()
+        .translations()
+        .delete()
+        .id(id)
+        .locale(locale)
         .await;
 }
 
@@ -2054,4 +2421,37 @@ async fn app_installation_retrieve_settings() {
         return;
     };
     let _ = client.app_installation().retrieve_settings().await;
+}
+
+#[tokio::test]
+async fn audit_logs_retrieve() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.audit_logs().retrieve().id(id).await;
+}
+
+#[tokio::test]
+async fn audit_logs_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client
+        .audit_logs()
+        .list()
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn security_history_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client
+        .security_history()
+        .list()
+        .query(serde_json::json!({}))
+        .await;
 }
