@@ -9,8 +9,11 @@ pub struct CheckoutSessionBillingAddress {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionCustomization {
+    pub checkout_variant: Option<String>,
     pub force_language: Option<String>,
     pub payment_method_layout: Option<String>,
+    pub show_inline_discount_input: Option<bool>,
+    pub show_non_express_payment_methods: Option<bool>,
     pub show_on_demand_tag: Option<bool>,
     pub show_order_details: Option<bool>,
     pub theme: Option<String>,
@@ -38,6 +41,7 @@ pub struct CheckoutSessionFlags {
     pub require_cardholder_name: Option<bool>,
     pub require_phone_number: Option<bool>,
     pub require_tax_id: Option<bool>,
+    pub require_terms_acceptance: Option<bool>,
     pub single_page: Option<bool>,
 }
 
@@ -102,7 +106,7 @@ pub struct CustomField {
 pub struct ProductItemReq {
     pub product_id: String,
     pub quantity: i64,
-    pub addons: Option<Vec<crate::models::AttachAddon>>,
+    pub addons: Option<Vec<serde_json::Value>>,
     pub amount: Option<i64>,
     pub credit_entitlements: Option<Vec<serde_json::Value>>,
 }
@@ -166,6 +170,14 @@ pub struct CheckoutSessionPreviewResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AcceptedPolicy {
+    pub brand_id: String,
+    pub terms_of_service: String,
+    pub privacy_policy: Option<String>,
+    pub refund_policy: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AttachExistingCustomer {
     pub customer_id: String,
 }
@@ -199,6 +211,7 @@ pub struct CreateNewCustomer {
     pub name: String,
     pub create_new_customer: Option<bool>,
     pub phone_number: Option<String>,
+    pub preferred_locale: Option<Box<crate::models::Locale>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -286,11 +299,13 @@ pub struct NewCustomer {
 pub struct OneTimeProductCartItem {
     pub product_id: String,
     pub quantity: i64,
+    pub addons: Option<Vec<crate::models::AttachAddon>>,
     pub amount: Option<i64>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Payment {
+    pub accepted_policies: Vec<crate::models::AcceptedPolicy>,
     pub billing: Box<crate::models::BillingAddress>,
     pub brand_id: String,
     pub business_id: String,
@@ -311,6 +326,7 @@ pub struct Payment {
     pub settlement_amount: i64,
     pub settlement_currency: Box<crate::models::Currency>,
     pub subscription_ids: Vec<String>,
+    pub terms_accepted: bool,
     pub total_amount: i64,
     pub card_exp_month: Option<String>,
     pub card_exp_year: Option<String>,
@@ -338,6 +354,7 @@ pub struct Payment {
     pub status: Option<Box<crate::models::IntentStatus>>,
     pub subscription_id: Option<String>,
     pub tax: Option<i64>,
+    pub terms_accepted_at: Option<String>,
     pub three_ds_flow: Option<Box<crate::models::ThreeDSFlow>>,
     pub three_ds_status: Option<Box<crate::models::ThreeDSStatus>>,
     pub three_ds_version: Option<String>,
@@ -556,6 +573,10 @@ pub enum PaymentMethodTypes {
     Payco,
     #[serde(rename = "satispay")]
     Satispay,
+    #[serde(rename = "splitit")]
+    Splitit,
+    #[serde(rename = "stripe_link")]
+    StripeLink,
     #[serde(other)]
     Unknown,
 }
@@ -575,6 +596,7 @@ pub struct RefundListItem {
     pub business_id: String,
     pub created_at: String,
     pub is_partial: bool,
+    pub is_refunded_by_ethoca: bool,
     pub payment_id: String,
     pub refund_id: String,
     pub status: Box<crate::models::RefundStatus>,
@@ -1082,6 +1104,8 @@ pub struct InvoiceLine {
     pub name: Option<String>,
     pub period_end: Option<String>,
     pub period_start: Option<String>,
+    pub pricing_caption: Option<String>,
+    pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
     pub product_id: Option<String>,
     pub subscription_id: Option<String>,
     pub tax_rate: Option<i64>,
@@ -1182,6 +1206,7 @@ pub struct Customer {
     pub blocklist_entry_id: Option<String>,
     pub metadata: Option<Box<crate::models::Metadata>>,
     pub phone_number: Option<String>,
+    pub preferred_locale: Option<Box<crate::models::Locale>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1388,6 +1413,7 @@ pub struct Refund {
     pub created_at: String,
     pub customer: Box<crate::models::CustomerLimitedDetails>,
     pub is_partial: bool,
+    pub is_refunded_by_ethoca: bool,
     pub metadata: Box<crate::models::Metadata>,
     pub payment_id: String,
     pub refund_id: String,
@@ -1438,6 +1464,7 @@ pub struct Dispute {
     pub dispute_stage: Box<crate::models::DisputeStage>,
     pub dispute_status: Box<crate::models::DisputeStatus>,
     pub payment_id: String,
+    pub respond_by: String,
     pub is_resolved_by_rdr: Option<bool>,
     pub remarks: Option<String>,
 }
@@ -1476,6 +1503,7 @@ pub enum DisputeStatus {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GetDispute {
+    pub accepted_policies: Vec<crate::models::AcceptedPolicy>,
     pub amount: String,
     pub brand_id: String,
     pub business_id: String,
@@ -1487,9 +1515,11 @@ pub struct GetDispute {
     pub dispute_status: Box<crate::models::DisputeStatus>,
     pub payment_id: String,
     pub payment_provider: String,
+    pub respond_by: String,
     pub is_resolved_by_rdr: Option<bool>,
     pub reason: Option<String>,
     pub remarks: Option<String>,
+    pub terms_accepted_at: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1503,6 +1533,7 @@ pub struct DisputeListResponse {
     pub dispute_status: Box<crate::models::DisputeStatus>,
     pub payment_id: String,
     pub payment_provider: String,
+    pub respond_by: String,
     pub is_resolved_by_rdr: Option<bool>,
 }
 
@@ -1667,6 +1698,7 @@ pub struct Product {
     pub name: Option<String>,
     pub pricing_mode: Option<Box<crate::models::PricingMode>>,
     pub product_collection_id: Option<String>,
+    pub receipt_note: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1702,6 +1734,20 @@ pub struct ProductListResponse {
 pub struct ProductUpdateFilesResponse {
     pub file_id: String,
     pub url: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProductTranslation {
+    pub locale: Box<crate::models::Locale>,
+    pub updated_at: String,
+    pub description: Option<String>,
+    pub name: Option<String>,
+    pub receipt_note: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProductTranslationsListResponse {
+    pub items: Vec<crate::models::ProductTranslation>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2547,6 +2593,67 @@ pub enum Currency {
     Unknown,
 }
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum Locale {
+    #[serde(rename = "ar")]
+    Ar,
+    #[serde(rename = "ca")]
+    Ca,
+    #[serde(rename = "zh")]
+    Zh,
+    #[serde(rename = "hr")]
+    Hr,
+    #[serde(rename = "nl")]
+    Nl,
+    #[serde(rename = "en")]
+    En,
+    #[serde(rename = "fr")]
+    Fr,
+    #[serde(rename = "de")]
+    De,
+    #[serde(rename = "he")]
+    He,
+    #[serde(rename = "id")]
+    ID,
+    #[serde(rename = "it")]
+    It,
+    #[serde(rename = "ja")]
+    Ja,
+    #[serde(rename = "ka")]
+    Ka,
+    #[serde(rename = "ko")]
+    Ko,
+    #[serde(rename = "ms")]
+    Ms,
+    #[serde(rename = "pl")]
+    Pl,
+    #[serde(rename = "pt")]
+    Pt,
+    #[serde(rename = "ro")]
+    Ro,
+    #[serde(rename = "ru")]
+    Ru,
+    #[serde(rename = "sr")]
+    Sr,
+    #[serde(rename = "es")]
+    Es,
+    #[serde(rename = "sv")]
+    Sv,
+    #[serde(rename = "th")]
+    Th,
+    #[serde(rename = "tr")]
+    Tr,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct LocaleInfo {
+    pub code: Box<crate::models::Locale>,
+    pub name: String,
+    pub native_name: String,
+}
+
 pub type Metadata = std::collections::HashMap<String, serde_json::Value>;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2564,6 +2671,21 @@ pub enum TaxCategory {
     #[serde(other)]
     Unknown,
 }
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct Translation {
+    pub locale: Box<crate::models::Locale>,
+    pub updated_at: String,
+    pub description: Option<String>,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct TranslationsListResponse {
+    pub items: Vec<crate::models::Translation>,
+}
+
+pub type MiscListLocalesResponse = Vec<crate::models::LocaleInfo>;
 
 pub type MiscListSupportedCountriesResponse = Vec<crate::models::CountryCode>;
 
@@ -2620,17 +2742,47 @@ pub enum DiscountType {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AddonPriceTier {
+    pub min: i64,
+    pub unit_price: i64,
+    pub max: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum AddonPricingModel {
+    #[serde(rename = "flat")]
+    Flat,
+    #[serde(rename = "volume")]
+    Volume,
+    #[serde(rename = "graduated")]
+    Graduated,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddonResponse {
     pub id: String,
     pub business_id: String,
     pub created_at: String,
     pub currency: Box<crate::models::Currency>,
+    pub min_quantity: i64,
     pub name: String,
     pub price: i64,
+    pub pricing_model: Box<crate::models::AddonPricingModel>,
     pub tax_category: Box<crate::models::TaxCategory>,
     pub updated_at: String,
     pub description: Option<String>,
     pub image: Option<String>,
+    pub max_quantity: Option<i64>,
+    pub price_tiers: Option<Vec<crate::models::AddonPriceTier>>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct PriceBreakdown {
+    pub currency: Box<crate::models::Currency>,
+    pub model: Box<crate::models::AddonPricingModel>,
+    pub tiers: Vec<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2675,6 +2827,13 @@ pub struct BrandArchiveResponse {
 pub struct BrandUpdateImagesResponse {
     pub image_id: String,
     pub url: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct BrandPolicies {
+    pub brand_id: String,
+    pub policies: serde_json::Value,
+    pub updated_at: String,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -3104,6 +3263,14 @@ pub struct SubscriptionPausedWebhookEvent {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SubscriptionPaymentMethodInactiveWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionPlanChangedWebhookEvent {
     pub business_id: String,
     pub data: serde_json::Value,
@@ -3205,6 +3372,9 @@ pub enum UnsafeUnwrapWebhookEvent {
     SubscriptionOnHoldWebhookEvent(Box<crate::models::SubscriptionOnHoldWebhookEvent>),
     SubscriptionPastDueWebhookEvent(Box<crate::models::SubscriptionPastDueWebhookEvent>),
     SubscriptionPausedWebhookEvent(Box<crate::models::SubscriptionPausedWebhookEvent>),
+    SubscriptionPaymentMethodInactiveWebhookEvent(
+        Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
+    ),
     SubscriptionPlanChangedWebhookEvent(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
     SubscriptionRenewedWebhookEvent(Box<crate::models::SubscriptionRenewedWebhookEvent>),
     SubscriptionUnpausedWebhookEvent(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
@@ -3276,6 +3446,9 @@ pub enum UnwrapWebhookEvent {
     SubscriptionOnHoldWebhookEvent(Box<crate::models::SubscriptionOnHoldWebhookEvent>),
     SubscriptionPastDueWebhookEvent(Box<crate::models::SubscriptionPastDueWebhookEvent>),
     SubscriptionPausedWebhookEvent(Box<crate::models::SubscriptionPausedWebhookEvent>),
+    SubscriptionPaymentMethodInactiveWebhookEvent(
+        Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
+    ),
     SubscriptionPlanChangedWebhookEvent(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
     SubscriptionRenewedWebhookEvent(Box<crate::models::SubscriptionRenewedWebhookEvent>),
     SubscriptionUnpausedWebhookEvent(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
@@ -3343,6 +3516,8 @@ pub enum WebhookEventType {
     SubscriptionUpdated,
     #[serde(rename = "subscription.update_payment_method")]
     SubscriptionUpdatePaymentMethod,
+    #[serde(rename = "subscription.payment_method_inactive")]
+    SubscriptionPaymentMethodInactive,
     #[serde(rename = "invoice.finalized")]
     InvoiceFinalized,
     #[serde(rename = "invoice.sent")]
@@ -3561,6 +3736,19 @@ pub struct CreditEntitlement {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreditEntitlementTranslation {
+    pub locale: Box<crate::models::Locale>,
+    pub updated_at: String,
+    pub name: Option<String>,
+    pub unit: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreditEntitlementTranslationsListResponse {
+    pub items: Vec<crate::models::CreditEntitlementTranslation>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditLedgerEntry {
     pub id: String,
     pub amount: String,
@@ -3735,6 +3923,21 @@ pub enum IntegrationConfigResponse {
     Variant6(serde_json::Value),
     Variant7(serde_json::Value),
     Variant8(serde_json::Value),
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct EntitlementTranslation {
+    pub locale: Box<crate::models::Locale>,
+    pub updated_at: String,
+    pub activation_message: Option<String>,
+    pub description: Option<String>,
+    pub instructions: Option<String>,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct EntitlementTranslationsListResponse {
+    pub items: Vec<crate::models::EntitlementTranslation>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -4001,6 +4204,27 @@ pub struct AppInstallationRetrieveSettingsResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AuditEntry {
+    pub id: String,
+    pub action: String,
+    pub actor: serde_json::Value,
+    pub category: String,
+    pub changes: serde_json::Value,
+    pub context: serde_json::Value,
+    pub created_at: String,
+    pub device: serde_json::Value,
+    pub ip: serde_json::Value,
+    pub log: String,
+    pub object_ids: Vec<String>,
+    pub request: serde_json::Value,
+    pub status: String,
+    pub summary: String,
+    pub surface: String,
+    pub error: Option<serde_json::Value>,
+    pub response: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DefaultPageNumberPagination<T> {
     pub items: Vec<T>,
     #[serde(flatten)]
@@ -4103,6 +4327,64 @@ impl<T: serde::de::DeserializeOwned + Clone> CursorPagePagination<T> {
             match page.get_next_page().await {
                 Ok(Some(next)) if !next.data.is_empty() => {
                     let item = next.data[0].clone();
+                    Some((Ok(item), Some((next, 1))))
+                }
+                Ok(_) => None,
+                Err(error) => Some((Err(error), None)),
+            }
+        })
+    }
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ItemsCursorPagination<T> {
+    pub items: Vec<T>,
+    #[serde(flatten)]
+    pub extra: std::collections::HashMap<String, serde_json::Value>,
+    #[serde(skip)]
+    pagination_context: Option<crate::client::PaginationContext>,
+}
+
+impl<T> ItemsCursorPagination<T> {
+    pub(crate) fn set_pagination_context(&mut self, context: crate::client::PaginationContext) {
+        self.pagination_context = Some(context);
+    }
+}
+
+impl<T: serde::de::DeserializeOwned> ItemsCursorPagination<T> {
+    pub async fn get_next_page(&self) -> crate::error::Result<Option<Self>> {
+        if self.items.is_empty() {
+            return Ok(None);
+        }
+        let Some(cursor) = self
+            .extra
+            .get("next_cursor")
+            .and_then(|value| value.as_str())
+            .filter(|value| !value.is_empty())
+        else {
+            return Ok(None);
+        };
+        let Some(context) = self.pagination_context.as_ref() else {
+            return Ok(None);
+        };
+        let next_context = context.with_param("cursor", serde_json::Value::from(cursor));
+        let mut next: Self = next_context.fetch().await?;
+        next.pagination_context = Some(next_context);
+        Ok(Some(next))
+    }
+}
+
+impl<T: serde::de::DeserializeOwned + Clone> ItemsCursorPagination<T> {
+    pub fn into_stream(self) -> impl futures::Stream<Item = crate::error::Result<T>> {
+        futures::stream::unfold(Some((self, 0usize)), |state| async move {
+            let (page, index) = state?;
+            if index < page.items.len() {
+                let item = page.items[index].clone();
+                return Some((Ok(item), Some((page, index + 1))));
+            }
+            match page.get_next_page().await {
+                Ok(Some(next)) if !next.items.is_empty() => {
+                    let item = next.items[0].clone();
                     Some((Ok(item), Some((next, 1))))
                 }
                 Ok(_) => None,
@@ -4700,6 +4982,8 @@ pub struct CustomersCreateParams {
     pub metadata: Option<Box<crate::models::Metadata>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phone_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preferred_locale: Option<Box<crate::models::Locale>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -4712,6 +4996,8 @@ pub struct CustomersUpdateParams {
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phone_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preferred_locale: Option<Box<crate::models::Locale>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -4793,6 +5079,8 @@ pub struct ProductsCreateParams {
     pub metadata: Option<Box<crate::models::Metadata>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pricing_mode: Option<Box<crate::models::PricingMode>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub receipt_note: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -4839,6 +5127,8 @@ pub struct ProductsUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pricing_mode: Option<Box<crate::models::PricingMode>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub receipt_note: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_category: Option<Box<crate::models::TaxCategory>>,
 }
 
@@ -4846,6 +5136,16 @@ pub struct ProductsUpdateParams {
 pub struct ProductsUpdateFilesParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct ProductsTranslationsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub receipt_note: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -4967,11 +5267,19 @@ pub struct AddonsCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub price: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_category: Option<Box<crate::models::TaxCategory>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_quantity: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_quantity: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_tiers: Option<Vec<crate::models::AddonPriceTier>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -4983,11 +5291,27 @@ pub struct AddonsUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_quantity: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_quantity: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub price: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_tiers: Option<Vec<crate::models::AddonPriceTier>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_category: Option<Box<crate::models::TaxCategory>>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct AddonsTranslationsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5024,6 +5348,16 @@ pub struct BrandsUpdateParams {
 pub struct BrandsArchiveParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub move_products_to: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct BrandsPoliciesUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub terms_of_service: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub privacy_policy: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refund_policy: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5101,6 +5435,14 @@ pub struct MetersUpdateParams {
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct MetersTranslationsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementsCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -5167,6 +5509,14 @@ pub struct CreditEntitlementsUpdateParams {
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct CreditEntitlementsTranslationsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementsBalancesCreateLedgerEntryParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub amount: Option<String>,
@@ -5204,6 +5554,18 @@ pub struct EntitlementsUpdateParams {
     pub integration_config: Option<Box<crate::models::IntegrationConfig>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Box<crate::models::Metadata>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct EntitlementsTranslationsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub activation_message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub instructions: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }
@@ -5262,6 +5624,14 @@ pub struct ProductCollectionsUpdateParams {
     pub proration_billing_mode_on_downgrade: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proration_billing_mode_on_upgrade: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct ProductCollectionsTranslationsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]

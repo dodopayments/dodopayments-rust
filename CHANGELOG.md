@@ -1,13 +1,5 @@
 # Changelog
 
-## [1.130.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.129.0...v1.130.0) (2026-12-08)
-
-
-### Features
-
-* **client:** send an X-Idempotency-Key with each call that is not a GET ([a161c8d](https://github.com/dodopayments/dodopayments-rust/commit/a161c8dddf2a9d8103eeb185c6aa7a8a0830c5ba))
-* **client:** send an X-Idempotency-Key with each call that is not a GET ([939552b](https://github.com/dodopayments/dodopayments-rust/commit/939552b95c4cace913e8fb81fdda86d85a49c468))
-
 ## [1.129.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.128.0...v1.129.0) (2026-11-16)
 
 
