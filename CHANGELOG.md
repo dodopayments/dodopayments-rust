@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.131.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.130.0...v1.131.0) (2026-12-08)
+
+
+### Features
+
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([40d815d](https://github.com/dodopayments/dodopayments-rust/commit/40d815d782f022c3c0e9082de3f0faf4367378c6))
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([9a1a05c](https://github.com/dodopayments/dodopayments-rust/commit/9a1a05c360769806355d0f71deaa4330cdd3449d))
+
 ## [1.130.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.129.0...v1.130.0) (2026-12-08)
 
 
