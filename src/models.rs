@@ -1,4 +1,12 @@
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CheckoutAddon {
+    pub addon_id: String,
+    pub quantity: i64,
+    pub max_quantity: Option<i64>,
+    pub min_quantity: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionBillingAddress {
     pub country: Box<crate::models::CountryCode>,
     pub city: Option<String>,
@@ -106,7 +114,7 @@ pub struct CustomField {
 pub struct ProductItemReq {
     pub product_id: String,
     pub quantity: i64,
-    pub addons: Option<Vec<serde_json::Value>>,
+    pub addons: Option<Vec<crate::models::CheckoutAddon>>,
     pub amount: Option<i64>,
     pub credit_entitlements: Option<Vec<serde_json::Value>>,
 }
