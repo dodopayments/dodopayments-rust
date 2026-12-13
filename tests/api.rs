@@ -2455,3 +2455,11 @@ async fn security_history_list() {
         .query(serde_json::json!({}))
         .await;
 }
+
+#[tokio::test]
+async fn me_retrieve() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client.me().retrieve().await;
+}
