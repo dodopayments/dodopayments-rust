@@ -4233,6 +4233,38 @@ pub struct AuditEntry {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum CredentialKind {
+    #[serde(rename = "api_key")]
+    APIKey,
+    #[serde(rename = "oauth")]
+    OAuth,
+    #[serde(rename = "workload")]
+    Workload,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct MeCredential {
+    pub allowed_cidrs: Vec<String>,
+    pub scopes: Vec<String>,
+    pub r#type: Box<crate::models::CredentialKind>,
+    pub id: Option<String>,
+    pub created_at: Option<String>,
+    pub expires_at: Option<String>,
+    pub name: Option<String>,
+    pub never_expires: Option<bool>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct MeResponse {
+    pub business_id: String,
+    pub credential: Box<crate::models::MeCredential>,
+    pub live_mode: bool,
+    pub business_name: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DefaultPageNumberPagination<T> {
     pub items: Vec<T>,
     #[serde(flatten)]
