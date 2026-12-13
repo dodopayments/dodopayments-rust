@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.132.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.131.0...v1.132.0) (2026-12-13)
+
+
+### Features
+
+* expose GET /me as client.me.retrieve() ([#122](https://github.com/dodopayments/dodopayments-rust/issues/122)) ([563fce9](https://github.com/dodopayments/dodopayments-rust/commit/563fce9604cff4818fcbf84f21ca4d9b8954de68))
+
 ## [1.131.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.130.0...v1.131.0) (2026-12-08)
 
 
