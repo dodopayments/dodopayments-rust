@@ -458,3 +458,9 @@ Methods:
 Methods:
 
 - <code title="get /security-history">client.security_history().list().query(query: serde_json::Value) -&gt; Result&lt;ItemsCursorPagination&lt;AuditEntry&gt;&gt;</code>
+
+# Me
+
+Methods:
+
+- <code title="get /me">client.me().retrieve() -&gt; Result&lt;MeResponse&gt;</code>
