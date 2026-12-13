@@ -233,6 +233,13 @@ impl crate::Client {
             client: self.clone(),
         }
     }
+
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn me(&self) -> MeResource {
+        MeResource {
+            client: self.clone(),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -12587,6 +12594,50 @@ impl std::future::IntoFuture for SecurityHistoryListBuilder {
                         crate::models::ItemsCursorPagination<crate::models::AuditEntry>,
                     >,
                 > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct MeResource {
+    client: crate::Client,
+}
+
+impl MeResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve(&self) -> MeRetrieveBuilder {
+        MeRetrieveBuilder {
+            client: self.client.clone(),
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct MeRetrieveBuilder {
+    client: crate::Client,
+}
+
+impl MeRetrieveBuilder {
+    pub async fn send(self) -> crate::error::Result<crate::models::MeResponse> {
+        let client = self.client;
+        let path = "/me".to_string();
+        let request = client.request(reqwest::Method::GET, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for MeRetrieveBuilder {
+    type Output = crate::error::Result<crate::models::MeResponse>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::MeResponse>>
+                + Send
                 + 'static,
         >,
     >;
