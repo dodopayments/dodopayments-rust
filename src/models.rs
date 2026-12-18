@@ -1,4 +1,14 @@
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AppliedDiscount {
+    pub amount: i64,
+    pub amount_saved: i64,
+    pub code: String,
+    pub discount_id: String,
+    pub r#type: Box<crate::models::DiscountType>,
+    pub cycles: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutAddon {
     pub addon_id: String,
     pub quantity: i64,
@@ -111,6 +121,12 @@ pub struct CustomField {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DiscountCoverage {
+    pub code: String,
+    pub covers: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductItemReq {
     pub product_id: String,
     pub quantity: i64,
@@ -166,6 +182,8 @@ pub struct CheckoutSessionPreviewResponse {
     pub payment_method_required: bool,
     pub product_cart: Vec<serde_json::Value>,
     pub total_price: i64,
+    pub discount_coverage: Option<Vec<crate::models::DiscountCoverage>>,
+    pub future_payments: Option<Vec<crate::models::FuturePayment>>,
     pub next_billing_date: Option<String>,
     pub recurring_breakup: Option<serde_json::Value>,
     pub subscriptions: Option<Vec<serde_json::Value>>,
@@ -746,6 +764,7 @@ pub enum CancellationFeedback {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementCartResponse {
+    pub auto_top_up: Box<crate::models::AutoTopUpResponse>,
     pub credit_entitlement_id: String,
     pub credit_entitlement_name: String,
     pub credits_amount: String,
@@ -756,6 +775,8 @@ pub struct CreditEntitlementCartResponse {
     pub remaining_balance: String,
     pub rollover_enabled: bool,
     pub unit: String,
+    pub auto_top_up_paused: Option<bool>,
+    pub auto_top_up_refills_this_period: Option<i64>,
     pub expires_after_days: Option<i64>,
     pub low_balance_threshold_percent: Option<i64>,
     pub max_rollover_count: Option<i64>,
@@ -763,6 +784,14 @@ pub struct CreditEntitlementCartResponse {
     pub rollover_percentage: Option<i64>,
     pub rollover_timeframe_count: Option<i64>,
     pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct FuturePayment {
+    pub amount: i64,
+    pub starts_at: String,
+    pub tax: i64,
+    pub cycles: Option<i64>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -800,8 +829,12 @@ pub struct ScheduledPlanChange {
     pub addons: Vec<serde_json::Value>,
     pub created_at: String,
     pub effective_at: String,
+    pub payment_frequency_count: i64,
+    pub payment_frequency_interval: Box<crate::models::TimeInterval>,
     pub product_id: String,
     pub quantity: i64,
+    pub recurring_pre_tax_amount: i64,
+    pub tax_inclusive: bool,
     pub product_description: Option<String>,
     pub product_name: Option<String>,
 }
@@ -852,6 +885,8 @@ pub struct Subscription {
     pub scheduled_change: Option<Box<crate::models::ScheduledPlanChange>>,
     pub tax_id: Option<String>,
     pub trial_amount: Option<i64>,
+    pub usage_threshold_amount: Option<i64>,
+    pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -914,6 +949,16 @@ pub struct UpdateSubscriptionPlanReq {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UsageThresholdFailureAction {
+    #[serde(rename = "hold")]
+    Hold,
+    #[serde(rename = "continue")]
+    Continue,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionCreateResponse {
     pub addons: Vec<crate::models::AddonCartResponseItem>,
     pub customer: Box<crate::models::CustomerLimitedDetails>,
@@ -969,6 +1014,8 @@ pub struct SubscriptionListResponse {
     pub scheduled_change: Option<Box<crate::models::ScheduledPlanChange>>,
     pub tax_id: Option<String>,
     pub trial_amount: Option<i64>,
+    pub usage_threshold_amount: Option<i64>,
+    pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -990,6 +1037,7 @@ pub struct SubscriptionChargeResponse {
 pub struct SubscriptionPreviewChangePlanResponse {
     pub immediate_charge: serde_json::Value,
     pub new_plan: Box<crate::models::Subscription>,
+    pub future_payments: Option<Vec<crate::models::FuturePayment>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1178,6 +1226,7 @@ pub struct LicenseKey {
     pub status: Box<crate::models::LicenseKeyStatus>,
     pub activations_limit: Option<i64>,
     pub expires_at: Option<String>,
+    pub external_license_id: Option<String>,
     pub payment_id: Option<String>,
     pub subscription_id: Option<String>,
 }
@@ -1595,6 +1644,7 @@ pub struct AddMeterToPrice {
 pub struct AttachCreditEntitlement {
     pub credit_entitlement_id: String,
     pub credits_amount: String,
+    pub auto_top_up: Option<Box<crate::models::AutoTopUpRequest>>,
     pub currency: Option<Box<crate::models::Currency>>,
     pub expires_after_days: Option<i64>,
     pub low_balance_threshold_percent: Option<i64>,
@@ -1630,6 +1680,7 @@ pub enum CbbProrationBehavior {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementMappingResponse {
     pub id: String,
+    pub auto_top_up: Box<crate::models::AutoTopUpResponse>,
     pub credit_entitlement_id: String,
     pub credit_entitlement_name: String,
     pub credit_entitlement_unit: String,
@@ -2779,11 +2830,22 @@ pub struct AddonResponse {
     pub price: i64,
     pub pricing_model: Box<crate::models::AddonPricingModel>,
     pub tax_category: Box<crate::models::TaxCategory>,
+    pub trial_billing: Box<crate::models::AddonTrialBilling>,
     pub updated_at: String,
     pub description: Option<String>,
     pub image: Option<String>,
     pub max_quantity: Option<i64>,
     pub price_tiers: Option<Vec<crate::models::AddonPriceTier>>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum AddonTrialBilling {
+    #[serde(rename = "at_trial_end")]
+    AtTrialEnd,
+    #[serde(rename = "upfront")]
+    Upfront,
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2819,6 +2881,7 @@ pub struct Brand {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BrandListResponse {
     pub items: Vec<crate::models::Brand>,
+    pub website_domains: Option<Vec<serde_json::Value>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2828,6 +2891,7 @@ pub struct BrandArchiveResponse {
     pub collections_moved: i64,
     pub products_moved: i64,
     pub subscriptions_moved: i64,
+    pub website_domains_moved: i64,
     pub moved_to_brand_id: Option<String>,
 }
 
@@ -2879,9 +2943,33 @@ pub struct AbandonedCheckoutRecoveredWebhookEvent {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CheckoutSessionBlockedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditAddedWebhookEvent {
     pub business_id: String,
     pub data: Box<crate::models::CreditLedgerEntry>,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreditAutoTopUpFailedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreditAutoTopUpSucceededWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
     pub timestamp: String,
     pub r#type: String,
 }
@@ -3327,7 +3415,10 @@ pub enum UnsafeUnwrapWebhookEvent {
     AbandonedCheckoutRecoveredWebhookEvent(
         Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>,
     ),
+    CheckoutSessionBlockedWebhookEvent(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
     CreditAddedWebhookEvent(Box<crate::models::CreditAddedWebhookEvent>),
+    CreditAutoTopUpFailedWebhookEvent(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
+    CreditAutoTopUpSucceededWebhookEvent(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
     CreditBalanceLowWebhookEvent(Box<crate::models::CreditBalanceLowWebhookEvent>),
     CreditDeductedWebhookEvent(Box<crate::models::CreditDeductedWebhookEvent>),
     CreditExpiredWebhookEvent(Box<crate::models::CreditExpiredWebhookEvent>),
@@ -3401,7 +3492,10 @@ pub enum UnwrapWebhookEvent {
     AbandonedCheckoutRecoveredWebhookEvent(
         Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>,
     ),
+    CheckoutSessionBlockedWebhookEvent(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
     CreditAddedWebhookEvent(Box<crate::models::CreditAddedWebhookEvent>),
+    CreditAutoTopUpFailedWebhookEvent(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
+    CreditAutoTopUpSucceededWebhookEvent(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
     CreditBalanceLowWebhookEvent(Box<crate::models::CreditBalanceLowWebhookEvent>),
     CreditDeductedWebhookEvent(Box<crate::models::CreditDeductedWebhookEvent>),
     CreditExpiredWebhookEvent(Box<crate::models::CreditExpiredWebhookEvent>),
@@ -3572,10 +3666,16 @@ pub enum WebhookEventType {
     CreditManualAdjustment,
     #[serde(rename = "credit.balance_low")]
     CreditBalanceLow,
+    #[serde(rename = "credit.auto_top_up.succeeded")]
+    CreditAutoTopUpSucceeded,
+    #[serde(rename = "credit.auto_top_up.failed")]
+    CreditAutoTopUpFailed,
     #[serde(rename = "abandoned_checkout.detected")]
     AbandonedCheckoutDetected,
     #[serde(rename = "abandoned_checkout.recovered")]
     AbandonedCheckoutRecovered,
+    #[serde(rename = "checkout_session.blocked")]
+    CheckoutSessionBlocked,
     #[serde(rename = "dunning.started")]
     DunningStarted,
     #[serde(rename = "dunning.recovered")]
@@ -3704,6 +3804,22 @@ pub struct BalanceLedgerEntry {
     pub description: Option<String>,
     pub payout_id: Option<String>,
     pub reference_object_id: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AutoTopUpRequest {
+    pub enabled: bool,
+    pub credits: Option<String>,
+    pub max_refills_per_period: Option<i64>,
+    pub threshold: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AutoTopUpResponse {
+    pub enabled: bool,
+    pub credits: Option<String>,
+    pub max_refills_per_period: Option<i64>,
+    pub threshold: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -3987,6 +4103,7 @@ pub struct LicenseKeyGrant {
     pub status: Box<crate::models::LicenseKeyStatus>,
     pub activations_limit: Option<i64>,
     pub expires_at: Option<String>,
+    pub external_license_id: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -4585,6 +4702,8 @@ pub struct SubscriptionsUpdateParamsCreditEntitlementCartItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credit_entitlement_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub auto_top_up: Option<Box<crate::models::AutoTopUpRequest>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credits_amount: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_after_days: Option<i64>,
@@ -4647,6 +4766,10 @@ pub struct SubscriptionsUpdateParams {
     pub subscription_period_interval: Option<Box<crate::models::TimeInterval>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub usage_threshold_amount: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -4994,6 +5117,10 @@ pub struct LicenseKeysCreateParams {
     pub activations_limit: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_license_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscription_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5320,6 +5447,8 @@ pub struct AddonsCreateParams {
     pub price_tiers: Option<Vec<crate::models::AddonPriceTier>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_billing: Option<Box<crate::models::AddonTrialBilling>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5344,6 +5473,8 @@ pub struct AddonsUpdateParams {
     pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_category: Option<Box<crate::models::TaxCategory>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_billing: Option<Box<crate::models::AddonTrialBilling>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5608,6 +5739,28 @@ pub struct EntitlementsTranslationsUpdateParams {
     pub instructions: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct EntitlementsGrantsCreateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscription_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct EntitlementsGrantsUpdateParamsLicenseKey {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_license_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct EntitlementsGrantsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license_key: Option<Box<crate::models::EntitlementsGrantsUpdateParamsLicenseKey>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscription_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]

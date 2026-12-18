@@ -2117,6 +2117,38 @@ async fn entitlements_files_upload() {
 }
 
 #[tokio::test]
+async fn entitlements_grants_create() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .entitlements()
+        .grants()
+        .create()
+        .id(id)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn entitlements_grants_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let grant_id = "grant_id";
+    let _ = client
+        .entitlements()
+        .grants()
+        .update()
+        .id(id)
+        .grant_id(grant_id)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
 async fn entitlements_grants_list() {
     let Some(client) = make_client() else {
         return;
@@ -2143,6 +2175,19 @@ async fn entitlements_grants_fulfill_license_key() {
         .fulfill_license_key()
         .grant_id(grant_id)
         .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn entitlements_grants_list_all() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client
+        .entitlements()
+        .grants()
+        .list_all()
+        .query(serde_json::json!({}))
         .await;
 }
 
