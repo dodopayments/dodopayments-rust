@@ -10974,6 +10974,25 @@ pub struct EntitlementsGrantsResource {
 
 impl EntitlementsGrantsResource {
     #[must_use = "request builders do nothing until you send or await them"]
+    pub fn create(&self) -> EntitlementsGrantsCreateBuilder {
+        EntitlementsGrantsCreateBuilder {
+            client: self.client.clone(),
+            id: None,
+            body: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn update(&self) -> EntitlementsGrantsUpdateBuilder {
+        EntitlementsGrantsUpdateBuilder {
+            client: self.client.clone(),
+            id: None,
+            grant_id: None,
+            body: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
     pub fn list(&self) -> EntitlementsGrantsListBuilder {
         EntitlementsGrantsListBuilder {
             client: self.client.clone(),
@@ -10992,12 +11011,136 @@ impl EntitlementsGrantsResource {
     }
 
     #[must_use = "request builders do nothing until you send or await them"]
+    pub fn list_all(&self) -> EntitlementsGrantsListAllBuilder {
+        EntitlementsGrantsListAllBuilder {
+            client: self.client.clone(),
+            query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
     pub fn revoke(&self) -> EntitlementsGrantsRevokeBuilder {
         EntitlementsGrantsRevokeBuilder {
             client: self.client.clone(),
             id: None,
             grant_id: None,
         }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct EntitlementsGrantsCreateBuilder {
+    client: crate::Client,
+    id: Option<String>,
+    body: Option<crate::models::EntitlementsGrantsCreateParams>,
+}
+
+impl EntitlementsGrantsCreateBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::EntitlementsGrantsCreateParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::EntitlementGrant> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "entitlements.grants.create",
+            param: "id",
+        })?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "entitlements.grants.create",
+        })?;
+        let path = build_path("/entitlements/{id}/grants", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for EntitlementsGrantsCreateBuilder {
+    type Output = crate::error::Result<crate::models::EntitlementGrant>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::EntitlementGrant>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct EntitlementsGrantsUpdateBuilder {
+    client: crate::Client,
+    id: Option<String>,
+    grant_id: Option<String>,
+    body: Option<crate::models::EntitlementsGrantsUpdateParams>,
+}
+
+impl EntitlementsGrantsUpdateBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn grant_id(mut self, grant_id: impl Into<String>) -> Self {
+        self.grant_id = Some(grant_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::EntitlementsGrantsUpdateParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::EntitlementGrant> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "entitlements.grants.update",
+            param: "id",
+        })?;
+        let grant_id = self.grant_id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "entitlements.grants.update",
+            param: "grant_id",
+        })?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "entitlements.grants.update",
+        })?;
+        let path = build_path(
+            "/entitlements/{id}/grants/{grant_id}",
+            &[("id", id.as_str()), ("grant_id", grant_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for EntitlementsGrantsUpdateBuilder {
+    type Output = crate::error::Result<crate::models::EntitlementGrant>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::EntitlementGrant>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
     }
 }
 
@@ -11114,6 +11257,63 @@ impl std::future::IntoFuture for EntitlementsGrantsFulfillLicenseKeyBuilder {
         Box<
             dyn std::future::Future<Output = crate::error::Result<crate::models::EntitlementGrant>>
                 + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct EntitlementsGrantsListAllBuilder {
+    client: crate::Client,
+    query: Option<serde_json::Value>,
+}
+
+impl EntitlementsGrantsListAllBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(
+        self,
+    ) -> crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>,
+    > {
+        let client = self.client;
+        let query = self.query;
+        let path = "/entitlements/grants".to_string();
+        let mut request = client.request(reqwest::Method::GET, &path);
+        if let Some(query) = &query {
+            request = request.query(query);
+        }
+        let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>>(request).await?;
+        page.set_pagination_context(crate::client::PaginationContext::new(
+            client.clone(),
+            reqwest::Method::GET,
+            path,
+            query.unwrap_or_else(|| serde_json::json!({})),
+        ));
+        Ok(page)
+    }
+}
+
+impl std::future::IntoFuture for EntitlementsGrantsListAllBuilder {
+    type Output = crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>,
+    >;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<
+                        crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>,
+                    >,
+                > + Send
                 + 'static,
         >,
     >;
