@@ -393,8 +393,11 @@ Methods:
 
 Methods:
 
+- <code title="post /entitlements/{id}/grants">client.entitlements().grants().create().id(id: impl Into&lt;String&gt;).body(body: EntitlementsGrantsCreateParams) -&gt; Result&lt;EntitlementGrant&gt;</code>
+- <code title="patch /entitlements/{id}/grants/{grant_id}">client.entitlements().grants().update().id(id: impl Into&lt;String&gt;).grant_id(grant_id: impl Into&lt;String&gt;).body(body: EntitlementsGrantsUpdateParams) -&gt; Result&lt;EntitlementGrant&gt;</code>
 - <code title="get /entitlements/{id}/grants">client.entitlements().grants().list().id(id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;EntitlementGrant&gt;&gt;</code>
 - <code title="post /grants/{grant_id}/license-key">client.entitlements().grants().fulfill_license_key().grant_id(grant_id: impl Into&lt;String&gt;).body(body: EntitlementsGrantsFulfillLicenseKeyParams) -&gt; Result&lt;EntitlementGrant&gt;</code>
+- <code title="get /entitlements/grants">client.entitlements().grants().list_all().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;EntitlementGrant&gt;&gt;</code>
 - <code title="delete /entitlements/{id}/grants/{grant_id}">client.entitlements().grants().revoke().id(id: impl Into&lt;String&gt;).grant_id(grant_id: impl Into&lt;String&gt;) -&gt; Result&lt;EntitlementGrant&gt;</code>
 
 # ProductCollections
