@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.133.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.132.0...v1.133.0) (2026-12-18)
+
+
+### Features
+
+* **api:** credit auto top-up, manual entitlement grants and usage thresholds; sync spec to prod 1.128.8 ([#125](https://github.com/dodopayments/dodopayments-rust/issues/125)) ([ba11794](https://github.com/dodopayments/dodopayments-rust/commit/ba1179438fb97ae7d103064eb351288f23b88c35))
+
 ## [1.132.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.131.0...v1.132.0) (2026-12-13)
 
 
