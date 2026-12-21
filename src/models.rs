@@ -376,6 +376,7 @@ pub struct Payment {
     pub payment_method_type: Option<String>,
     pub product_cart: Option<Vec<serde_json::Value>>,
     pub refund_status: Option<Box<crate::models::PaymentRefundStatus>>,
+    pub settlement_fee: Option<i64>,
     pub settlement_tax: Option<i64>,
     pub status: Option<Box<crate::models::IntentStatus>>,
     pub subscription_id: Option<String>,
@@ -686,6 +687,7 @@ pub struct PaymentCreateResponse {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentListResponse {
+    pub billing_country: Box<crate::models::CountryCode>,
     pub brand_id: String,
     pub created_at: String,
     pub currency: Box<crate::models::Currency>,
@@ -768,6 +770,7 @@ pub struct CreditEntitlementCartResponse {
     pub credit_entitlement_id: String,
     pub credit_entitlement_name: String,
     pub credits_amount: String,
+    pub expires_at_renewal: bool,
     pub overage_balance: String,
     pub overage_behavior: Box<crate::models::CbbOverageBehavior>,
     pub overage_enabled: bool,
@@ -1477,6 +1480,7 @@ pub struct Refund {
     pub status: Box<crate::models::RefundStatus>,
     pub amount: Option<i64>,
     pub currency: Option<Box<crate::models::Currency>>,
+    pub fee: Option<Box<crate::models::FeeAmount>>,
     pub network_reference: Option<String>,
     pub network_reference_type: Option<Box<crate::models::RefundNetworkReferenceType>>,
     pub network_reference_updated_at: Option<String>,
@@ -1522,6 +1526,7 @@ pub struct Dispute {
     pub dispute_status: Box<crate::models::DisputeStatus>,
     pub payment_id: String,
     pub respond_by: String,
+    pub fee: Option<Box<crate::models::FeeAmount>>,
     pub is_resolved_by_rdr: Option<bool>,
     pub remarks: Option<String>,
 }
@@ -1573,6 +1578,7 @@ pub struct GetDispute {
     pub payment_id: String,
     pub payment_provider: String,
     pub respond_by: String,
+    pub fee: Option<Box<crate::models::FeeAmount>>,
     pub is_resolved_by_rdr: Option<bool>,
     pub reason: Option<String>,
     pub remarks: Option<String>,
@@ -1647,6 +1653,7 @@ pub struct AttachCreditEntitlement {
     pub auto_top_up: Option<Box<crate::models::AutoTopUpRequest>>,
     pub currency: Option<Box<crate::models::Currency>>,
     pub expires_after_days: Option<i64>,
+    pub expires_at_renewal: Option<bool>,
     pub low_balance_threshold_percent: Option<i64>,
     pub max_rollover_count: Option<i64>,
     pub overage_behavior: Option<Box<crate::models::CbbOverageBehavior>>,
@@ -1685,6 +1692,7 @@ pub struct CreditEntitlementMappingResponse {
     pub credit_entitlement_name: String,
     pub credit_entitlement_unit: String,
     pub credits_amount: String,
+    pub expires_at_renewal: bool,
     pub overage_behavior: Box<crate::models::CbbOverageBehavior>,
     pub overage_enabled: bool,
     pub proration_behavior: Box<crate::models::CbbProrationBehavior>,
@@ -2650,6 +2658,12 @@ pub enum Currency {
     Zmw,
     #[serde(other)]
     Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct FeeAmount {
+    pub amount: i64,
+    pub currency: Box<crate::models::Currency>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
