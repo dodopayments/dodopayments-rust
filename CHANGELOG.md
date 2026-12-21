@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.134.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.133.0...v1.134.0) (2026-12-21)
+
+
+### Features
+
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([#128](https://github.com/dodopayments/dodopayments-rust/issues/128)) ([13fe927](https://github.com/dodopayments/dodopayments-rust/commit/13fe927c61ad28c8aeaaac2bc10cd6d7b05a693b))
+
 ## [1.133.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.132.0...v1.133.0) (2026-12-18)
 
 
