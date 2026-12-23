@@ -27,6 +27,15 @@ async fn checkout_sessions_retrieve() {
 }
 
 #[tokio::test]
+async fn checkout_sessions_expire() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.checkout_sessions().expire().id(id).await;
+}
+
+#[tokio::test]
 async fn checkout_sessions_preview() {
     let Some(client) = make_client() else {
         return;
@@ -62,6 +71,15 @@ async fn payments_list() {
         return;
     };
     let _ = client.payments().list().query(serde_json::json!({})).await;
+}
+
+#[tokio::test]
+async fn payments_cancel() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let payment_id = "payment_id";
+    let _ = client.payments().cancel().payment_id(payment_id).await;
 }
 
 #[tokio::test]
@@ -1330,6 +1348,19 @@ async fn discounts_retrieve_by_code() {
     };
     let code = "code";
     let _ = client.discounts().retrieve_by_code().code(code).await;
+}
+
+#[tokio::test]
+async fn discounts_retrieve_reservations() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let discount_id = "discount_id";
+    let _ = client
+        .discounts()
+        .retrieve_reservations()
+        .discount_id(discount_id)
+        .await;
 }
 
 #[tokio::test]
