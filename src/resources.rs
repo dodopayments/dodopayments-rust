@@ -265,6 +265,14 @@ impl CheckoutSessionsResource {
     }
 
     #[must_use = "request builders do nothing until you send or await them"]
+    pub fn expire(&self) -> CheckoutSessionsExpireBuilder {
+        CheckoutSessionsExpireBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
     pub fn preview(&self) -> CheckoutSessionsPreviewBuilder {
         CheckoutSessionsPreviewBuilder {
             client: self.client.clone(),
@@ -359,6 +367,48 @@ impl std::future::IntoFuture for CheckoutSessionsRetrieveBuilder {
 
 #[must_use = "request builders do nothing until you send or await them"]
 #[derive(Clone, Debug)]
+pub struct CheckoutSessionsExpireBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl CheckoutSessionsExpireBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::CheckoutSessionStatus> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "checkout_sessions.expire",
+            param: "id",
+        })?;
+        let path = build_path("/checkouts/{id}/expire", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for CheckoutSessionsExpireBuilder {
+    type Output = crate::error::Result<crate::models::CheckoutSessionStatus>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<crate::models::CheckoutSessionStatus>,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
 pub struct CheckoutSessionsPreviewBuilder {
     client: crate::Client,
     body: Option<crate::models::CheckoutSessionsCreateParams>,
@@ -436,6 +486,14 @@ impl PaymentsResource {
         PaymentsListBuilder {
             client: self.client.clone(),
             query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn cancel(&self) -> PaymentsCancelBuilder {
+        PaymentsCancelBuilder {
+            client: self.client.clone(),
+            payment_id: None,
         }
     }
 
@@ -602,6 +660,52 @@ impl std::future::IntoFuture for PaymentsListBuilder {
                         >,
                     >,
                 > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct PaymentsCancelBuilder {
+    client: crate::Client,
+    payment_id: Option<String>,
+}
+
+impl PaymentsCancelBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn payment_id(mut self, payment_id: impl Into<String>) -> Self {
+        self.payment_id = Some(payment_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::Payment> {
+        let client = self.client;
+        let payment_id = self
+            .payment_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "payments.cancel",
+                param: "payment_id",
+            })?;
+        let path = build_path(
+            "/payments/{payment_id}/cancel",
+            &[("payment_id", payment_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for PaymentsCancelBuilder {
+    type Output = crate::error::Result<crate::models::Payment>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::Payment>>
+                + Send
                 + 'static,
         >,
     >;
@@ -6729,6 +6833,14 @@ impl DiscountsResource {
             code: None,
         }
     }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve_reservations(&self) -> DiscountsRetrieveReservationsBuilder {
+        DiscountsRetrieveReservationsBuilder {
+            client: self.client.clone(),
+            discount_id: None,
+        }
+    }
 }
 
 #[must_use = "request builders do nothing until you send or await them"]
@@ -7006,6 +7118,57 @@ impl std::future::IntoFuture for DiscountsRetrieveByCodeBuilder {
         Box<
             dyn std::future::Future<Output = crate::error::Result<crate::models::Discount>>
                 + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DiscountsRetrieveReservationsBuilder {
+    client: crate::Client,
+    discount_id: Option<String>,
+}
+
+impl DiscountsRetrieveReservationsBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn discount_id(mut self, discount_id: impl Into<String>) -> Self {
+        self.discount_id = Some(discount_id.into());
+        self
+    }
+
+    pub async fn send(
+        self,
+    ) -> crate::error::Result<crate::models::DiscountRetrieveReservationsResponse> {
+        let client = self.client;
+        let discount_id = self
+            .discount_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "discounts.retrieve_reservations",
+                param: "discount_id",
+            })?;
+        let path = build_path(
+            "/discounts/{discount_id}/reservations",
+            &[("discount_id", discount_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::GET, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DiscountsRetrieveReservationsBuilder {
+    type Output = crate::error::Result<crate::models::DiscountRetrieveReservationsResponse>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<
+                        crate::models::DiscountRetrieveReservationsResponse,
+                    >,
+                > + Send
                 + 'static,
         >,
     >;
