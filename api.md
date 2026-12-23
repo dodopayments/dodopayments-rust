@@ -6,6 +6,7 @@ Methods:
 
 - <code title="post /checkouts">client.checkout_sessions().create().body(body: CheckoutSessionsCreateParams) -&gt; Result&lt;CheckoutSessionResponse&gt;</code>
 - <code title="get /checkouts/{id}">client.checkout_sessions().retrieve().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;CheckoutSessionStatus&gt;</code>
+- <code title="post /checkouts/{id}/expire">client.checkout_sessions().expire().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;CheckoutSessionStatus&gt;</code>
 - <code title="post /checkouts/preview">client.checkout_sessions().preview().body(body: CheckoutSessionsCreateParams).query(query: serde_json::Value) -&gt; Result&lt;CheckoutSessionPreviewResponse&gt;</code>
 
 # Payments
@@ -15,6 +16,7 @@ Methods:
 - <code title="post /payments">client.payments().create().body(body: PaymentsCreateParams) -&gt; Result&lt;PaymentCreateResponse&gt;</code>
 - <code title="get /payments/{payment_id}">client.payments().retrieve().payment_id(payment_id: impl Into&lt;String&gt;) -&gt; Result&lt;Payment&gt;</code>
 - <code title="get /payments">client.payments().list().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;PaymentListResponse&gt;&gt;</code>
+- <code title="post /payments/{payment_id}/cancel">client.payments().cancel().payment_id(payment_id: impl Into&lt;String&gt;) -&gt; Result&lt;Payment&gt;</code>
 - <code title="get /payments/{payment_id}/line-items">client.payments().retrieve_line_items().payment_id(payment_id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;PaymentRetrieveLineItemsResponse&gt;</code>
 - <code title="get /payments/{payment_id}/retry">client.payments().retrieve_retry_state().payment_id(payment_id: impl Into&lt;String&gt;) -&gt; Result&lt;ManualRetryState&gt;</code>
 - <code title="post /payments/{payment_id}/retry">client.payments().retry().payment_id(payment_id: impl Into&lt;String&gt;) -&gt; Result&lt;ManualRetry&gt;</code>
@@ -245,6 +247,7 @@ Methods:
 - <code title="get /discounts">client.discounts().list().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;Discount&gt;&gt;</code>
 - <code title="delete /discounts/{discount_id}">client.discounts().delete().discount_id(discount_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
 - <code title="get /discounts/code/{code}">client.discounts().retrieve_by_code().code(code: impl Into&lt;String&gt;) -&gt; Result&lt;Discount&gt;</code>
+- <code title="get /discounts/{discount_id}/reservations">client.discounts().retrieve_reservations().discount_id(discount_id: impl Into&lt;String&gt;) -&gt; Result&lt;DiscountRetrieveReservationsResponse&gt;</code>
 
 # Addons
 
