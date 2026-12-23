@@ -85,6 +85,7 @@ pub struct CheckoutSessionRequest {
     pub payment_method_id: Option<String>,
     pub product_collection_id: Option<String>,
     pub return_url: Option<String>,
+    pub session_expires_in_minutes: Option<i64>,
     pub short_link: Option<bool>,
     pub show_saved_payment_methods: Option<bool>,
     pub subscription_data: Option<Box<crate::models::SubscriptionData>>,
@@ -104,6 +105,7 @@ pub struct CheckoutSessionResponse {
 pub struct CheckoutSessionStatus {
     pub id: String,
     pub created_at: String,
+    pub expires_at: String,
     pub customer_email: Option<String>,
     pub customer_name: Option<String>,
     pub payment_id: Option<String>,
@@ -183,6 +185,7 @@ pub struct CheckoutSessionPreviewResponse {
     pub product_cart: Vec<serde_json::Value>,
     pub total_price: i64,
     pub discount_coverage: Option<Vec<crate::models::DiscountCoverage>>,
+    pub discount_holds: Option<Vec<serde_json::Value>>,
     pub future_payments: Option<Vec<crate::models::FuturePayment>>,
     pub next_billing_date: Option<String>,
     pub recurring_breakup: Option<serde_json::Value>,
@@ -604,6 +607,16 @@ pub enum PaymentMethodTypes {
     Splitit,
     #[serde(rename = "stripe_link")]
     StripeLink,
+    #[serde(rename = "rabbit_line_pay")]
+    RabbitLinePay,
+    #[serde(rename = "payu")]
+    Payu,
+    #[serde(rename = "mybank")]
+    Mybank,
+    #[serde(rename = "skrill")]
+    Skrill,
+    #[serde(rename = "spei")]
+    Spei,
     #[serde(other)]
     Unknown,
 }
@@ -859,6 +872,7 @@ pub struct Subscription {
     pub meters: Vec<crate::models::MeterCartResponseItem>,
     pub next_billing_date: String,
     pub on_demand: bool,
+    pub pause_at_next_billing_date: bool,
     pub payment_frequency_count: i64,
     pub payment_frequency_interval: Box<crate::models::TimeInterval>,
     pub previous_billing_date: String,
@@ -885,6 +899,7 @@ pub struct Subscription {
     pub paused_at: Option<String>,
     pub payment_method_id: Option<String>,
     pub payment_terms_days: Option<i64>,
+    pub resumes_at: Option<String>,
     pub scheduled_change: Option<Box<crate::models::ScheduledPlanChange>>,
     pub tax_id: Option<String>,
     pub trial_amount: Option<i64>,
@@ -992,6 +1007,7 @@ pub struct SubscriptionListResponse {
     pub metadata: Box<crate::models::Metadata>,
     pub next_billing_date: String,
     pub on_demand: bool,
+    pub pause_at_next_billing_date: bool,
     pub payment_frequency_count: i64,
     pub payment_frequency_interval: Box<crate::models::TimeInterval>,
     pub previous_billing_date: String,
@@ -1014,6 +1030,7 @@ pub struct SubscriptionListResponse {
     pub payment_method_id: Option<String>,
     pub payment_terms_days: Option<i64>,
     pub product_name: Option<String>,
+    pub resumes_at: Option<String>,
     pub scheduled_change: Option<Box<crate::models::ScheduledPlanChange>>,
     pub tax_id: Option<String>,
     pub trial_amount: Option<i64>,
@@ -1779,6 +1796,7 @@ pub struct ProductEntitlementSummary {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductListResponse {
+    pub brand_id: String,
     pub business_id: String,
     pub created_at: String,
     pub entitlements: Vec<crate::models::ProductEntitlementSummary>,
@@ -2781,6 +2799,7 @@ pub struct Discount {
     pub per_customer_usage_limit: Option<i64>,
     pub starts_at: Option<String>,
     pub subscription_cycles: Option<i64>,
+    pub times_reserved: Option<i64>,
     pub usage_limit: Option<i64>,
 }
 
@@ -2812,6 +2831,11 @@ pub enum DiscountType {
     Percentage,
     #[serde(other)]
     Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DiscountRetrieveReservationsResponse {
+    pub items: Vec<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2965,6 +2989,30 @@ pub struct CheckoutSessionBlockedWebhookEvent {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CheckoutSessionCreatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CheckoutSessionExpiredWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CheckoutSessionUpdatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditAddedWebhookEvent {
     pub business_id: String,
     pub data: Box<crate::models::CreditLedgerEntry>,
@@ -3048,6 +3096,46 @@ pub struct CreditRolledOverWebhookEvent {
 pub struct CreditRolloverForfeitedWebhookEvent {
     pub business_id: String,
     pub data: Box<crate::models::CreditLedgerEntry>,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CustomerCreatedWebhookEvent {
+    pub business_id: String,
+    pub data: Box<crate::models::Customer>,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CustomerUpdatedWebhookEvent {
+    pub business_id: String,
+    pub data: Box<crate::models::Customer>,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DiscountCreatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DiscountDeletedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DiscountUpdatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
     pub timestamp: String,
     pub r#type: String,
 }
@@ -3301,6 +3389,22 @@ pub struct PayoutSuccessWebhookEvent {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProductCreatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProductUpdatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RefundFailedWebhookEvent {
     pub business_id: String,
     pub data: Box<crate::models::Refund>,
@@ -3389,6 +3493,14 @@ pub struct SubscriptionPlanChangedWebhookEvent {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SubscriptionReactivatedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionRenewedWebhookEvent {
     pub business_id: String,
     pub data: serde_json::Value,
@@ -3398,6 +3510,14 @@ pub struct SubscriptionRenewedWebhookEvent {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUnpausedWebhookEvent {
+    pub business_id: String,
+    pub data: serde_json::Value,
+    pub timestamp: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SubscriptionUpcomingResumeWebhookEvent {
     pub business_id: String,
     pub data: serde_json::Value,
     pub timestamp: String,
@@ -3430,6 +3550,9 @@ pub enum UnsafeUnwrapWebhookEvent {
         Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>,
     ),
     CheckoutSessionBlockedWebhookEvent(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
+    CheckoutSessionCreatedWebhookEvent(Box<crate::models::CheckoutSessionCreatedWebhookEvent>),
+    CheckoutSessionExpiredWebhookEvent(Box<crate::models::CheckoutSessionExpiredWebhookEvent>),
+    CheckoutSessionUpdatedWebhookEvent(Box<crate::models::CheckoutSessionUpdatedWebhookEvent>),
     CreditAddedWebhookEvent(Box<crate::models::CreditAddedWebhookEvent>),
     CreditAutoTopUpFailedWebhookEvent(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
     CreditAutoTopUpSucceededWebhookEvent(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
@@ -3441,6 +3564,11 @@ pub enum UnsafeUnwrapWebhookEvent {
     CreditOverageResetWebhookEvent(Box<crate::models::CreditOverageResetWebhookEvent>),
     CreditRolledOverWebhookEvent(Box<crate::models::CreditRolledOverWebhookEvent>),
     CreditRolloverForfeitedWebhookEvent(Box<crate::models::CreditRolloverForfeitedWebhookEvent>),
+    CustomerCreatedWebhookEvent(Box<crate::models::CustomerCreatedWebhookEvent>),
+    CustomerUpdatedWebhookEvent(Box<crate::models::CustomerUpdatedWebhookEvent>),
+    DiscountCreatedWebhookEvent(Box<crate::models::DiscountCreatedWebhookEvent>),
+    DiscountDeletedWebhookEvent(Box<crate::models::DiscountDeletedWebhookEvent>),
+    DiscountUpdatedWebhookEvent(Box<crate::models::DiscountUpdatedWebhookEvent>),
     DisputeAcceptedWebhookEvent(Box<crate::models::DisputeAcceptedWebhookEvent>),
     DisputeCancelledWebhookEvent(Box<crate::models::DisputeCancelledWebhookEvent>),
     DisputeChallengedWebhookEvent(Box<crate::models::DisputeChallengedWebhookEvent>),
@@ -3476,6 +3604,8 @@ pub enum UnsafeUnwrapWebhookEvent {
     PayoutInProgressWebhookEvent(Box<crate::models::PayoutInProgressWebhookEvent>),
     PayoutOnHoldWebhookEvent(Box<crate::models::PayoutOnHoldWebhookEvent>),
     PayoutSuccessWebhookEvent(Box<crate::models::PayoutSuccessWebhookEvent>),
+    ProductCreatedWebhookEvent(Box<crate::models::ProductCreatedWebhookEvent>),
+    ProductUpdatedWebhookEvent(Box<crate::models::ProductUpdatedWebhookEvent>),
     RefundFailedWebhookEvent(Box<crate::models::RefundFailedWebhookEvent>),
     RefundSucceededWebhookEvent(Box<crate::models::RefundSucceededWebhookEvent>),
     SubscriptionActiveWebhookEvent(Box<crate::models::SubscriptionActiveWebhookEvent>),
@@ -3489,8 +3619,12 @@ pub enum UnsafeUnwrapWebhookEvent {
         Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
     ),
     SubscriptionPlanChangedWebhookEvent(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
+    SubscriptionReactivatedWebhookEvent(Box<crate::models::SubscriptionReactivatedWebhookEvent>),
     SubscriptionRenewedWebhookEvent(Box<crate::models::SubscriptionRenewedWebhookEvent>),
     SubscriptionUnpausedWebhookEvent(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
+    SubscriptionUpcomingResumeWebhookEvent(
+        Box<crate::models::SubscriptionUpcomingResumeWebhookEvent>,
+    ),
     SubscriptionUpdatePaymentMethodWebhookEvent(
         Box<crate::models::SubscriptionUpdatePaymentMethodWebhookEvent>,
     ),
@@ -3507,6 +3641,9 @@ pub enum UnwrapWebhookEvent {
         Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>,
     ),
     CheckoutSessionBlockedWebhookEvent(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
+    CheckoutSessionCreatedWebhookEvent(Box<crate::models::CheckoutSessionCreatedWebhookEvent>),
+    CheckoutSessionExpiredWebhookEvent(Box<crate::models::CheckoutSessionExpiredWebhookEvent>),
+    CheckoutSessionUpdatedWebhookEvent(Box<crate::models::CheckoutSessionUpdatedWebhookEvent>),
     CreditAddedWebhookEvent(Box<crate::models::CreditAddedWebhookEvent>),
     CreditAutoTopUpFailedWebhookEvent(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
     CreditAutoTopUpSucceededWebhookEvent(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
@@ -3518,6 +3655,11 @@ pub enum UnwrapWebhookEvent {
     CreditOverageResetWebhookEvent(Box<crate::models::CreditOverageResetWebhookEvent>),
     CreditRolledOverWebhookEvent(Box<crate::models::CreditRolledOverWebhookEvent>),
     CreditRolloverForfeitedWebhookEvent(Box<crate::models::CreditRolloverForfeitedWebhookEvent>),
+    CustomerCreatedWebhookEvent(Box<crate::models::CustomerCreatedWebhookEvent>),
+    CustomerUpdatedWebhookEvent(Box<crate::models::CustomerUpdatedWebhookEvent>),
+    DiscountCreatedWebhookEvent(Box<crate::models::DiscountCreatedWebhookEvent>),
+    DiscountDeletedWebhookEvent(Box<crate::models::DiscountDeletedWebhookEvent>),
+    DiscountUpdatedWebhookEvent(Box<crate::models::DiscountUpdatedWebhookEvent>),
     DisputeAcceptedWebhookEvent(Box<crate::models::DisputeAcceptedWebhookEvent>),
     DisputeCancelledWebhookEvent(Box<crate::models::DisputeCancelledWebhookEvent>),
     DisputeChallengedWebhookEvent(Box<crate::models::DisputeChallengedWebhookEvent>),
@@ -3553,6 +3695,8 @@ pub enum UnwrapWebhookEvent {
     PayoutInProgressWebhookEvent(Box<crate::models::PayoutInProgressWebhookEvent>),
     PayoutOnHoldWebhookEvent(Box<crate::models::PayoutOnHoldWebhookEvent>),
     PayoutSuccessWebhookEvent(Box<crate::models::PayoutSuccessWebhookEvent>),
+    ProductCreatedWebhookEvent(Box<crate::models::ProductCreatedWebhookEvent>),
+    ProductUpdatedWebhookEvent(Box<crate::models::ProductUpdatedWebhookEvent>),
     RefundFailedWebhookEvent(Box<crate::models::RefundFailedWebhookEvent>),
     RefundSucceededWebhookEvent(Box<crate::models::RefundSucceededWebhookEvent>),
     SubscriptionActiveWebhookEvent(Box<crate::models::SubscriptionActiveWebhookEvent>),
@@ -3566,8 +3710,12 @@ pub enum UnwrapWebhookEvent {
         Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
     ),
     SubscriptionPlanChangedWebhookEvent(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
+    SubscriptionReactivatedWebhookEvent(Box<crate::models::SubscriptionReactivatedWebhookEvent>),
     SubscriptionRenewedWebhookEvent(Box<crate::models::SubscriptionRenewedWebhookEvent>),
     SubscriptionUnpausedWebhookEvent(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
+    SubscriptionUpcomingResumeWebhookEvent(
+        Box<crate::models::SubscriptionUpcomingResumeWebhookEvent>,
+    ),
     SubscriptionUpdatePaymentMethodWebhookEvent(
         Box<crate::models::SubscriptionUpdatePaymentMethodWebhookEvent>,
     ),
@@ -3634,6 +3782,8 @@ pub enum WebhookEventType {
     SubscriptionUpdatePaymentMethod,
     #[serde(rename = "subscription.payment_method_inactive")]
     SubscriptionPaymentMethodInactive,
+    #[serde(rename = "subscription.upcoming_resume")]
+    SubscriptionUpcomingResume,
     #[serde(rename = "invoice.finalized")]
     InvoiceFinalized,
     #[serde(rename = "invoice.sent")]
@@ -3690,6 +3840,28 @@ pub enum WebhookEventType {
     AbandonedCheckoutRecovered,
     #[serde(rename = "checkout_session.blocked")]
     CheckoutSessionBlocked,
+    #[serde(rename = "checkout_session.created")]
+    CheckoutSessionCreated,
+    #[serde(rename = "checkout_session.updated")]
+    CheckoutSessionUpdated,
+    #[serde(rename = "checkout_session.expired")]
+    CheckoutSessionExpired,
+    #[serde(rename = "customer.created")]
+    CustomerCreated,
+    #[serde(rename = "customer.updated")]
+    CustomerUpdated,
+    #[serde(rename = "product.created")]
+    ProductCreated,
+    #[serde(rename = "product.updated")]
+    ProductUpdated,
+    #[serde(rename = "discount.created")]
+    DiscountCreated,
+    #[serde(rename = "discount.updated")]
+    DiscountUpdated,
+    #[serde(rename = "discount.deleted")]
+    DiscountDeleted,
+    #[serde(rename = "subscription.reactivated")]
+    SubscriptionReactivated,
     #[serde(rename = "dunning.started")]
     DunningStarted,
     #[serde(rename = "dunning.recovered")]
@@ -4140,6 +4312,7 @@ pub struct ProductCollection {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionListResponse {
     pub id: String,
+    pub brand_id: String,
     pub created_at: String,
     pub name: String,
     pub products_count: i64,
@@ -4608,6 +4781,8 @@ pub struct CheckoutSessionsCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub return_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_expires_in_minutes: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub short_link: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub show_saved_payment_methods: Option<bool>,
@@ -4772,6 +4947,10 @@ pub struct SubscriptionsUpdateParams {
     pub next_billing_date: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pause: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pause_at_next_billing_date: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resumes_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<Box<crate::models::SubscriptionStatus>>,
     #[serde(skip_serializing_if = "Option::is_none")]
