@@ -166,6 +166,21 @@ Methods:
 
 - <code title="get /disputes/{dispute_id}">client.disputes().retrieve().dispute_id(dispute_id: impl Into&lt;String&gt;) -&gt; Result&lt;GetDispute&gt;</code>
 - <code title="get /disputes">client.disputes().list().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;DisputeListResponse&gt;&gt;</code>
+- <code title="post /disputes/{dispute_id}/accept">client.disputes().accept().dispute_id(dispute_id: impl Into&lt;String&gt;) -&gt; Result&lt;GetDispute&gt;</code>
+- <code title="post /disputes/{dispute_id}/challenge">client.disputes().challenge().dispute_id(dispute_id: impl Into&lt;String&gt;).body(body: DisputesChallengeParams) -&gt; Result&lt;GetDispute&gt;</code>
+
+## Evidences
+
+Methods:
+
+- <code title="get /disputes/{dispute_id}/evidences/{evidence_id}">client.disputes().evidences().retrieve().dispute_id(dispute_id: impl Into&lt;String&gt;).evidence_id(evidence_id: impl Into&lt;String&gt;) -&gt; Result&lt;DisputeEvidence&gt;</code>
+- <code title="get /disputes/{dispute_id}/evidences">client.disputes().evidences().list().dispute_id(dispute_id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;DisputeEvidence&gt;&gt;</code>
+
+## EvidenceFiles
+
+Methods:
+
+- <code title="post /disputes/{dispute_id}/evidence-files">client.disputes().evidence_files().create().dispute_id(dispute_id: impl Into&lt;String&gt;) -&gt; Result&lt;EvidenceFileUpload&gt;</code>
 
 # Payouts
 
