@@ -5,6 +5,8 @@ use crate::config::ClientConfig;
 use crate::error::{Error, Result};
 use crate::workload_identity::TokenCache;
 
+const IDEMPOTENCY_HEADER: &str = "x-idempotency-key";
+
 /// The top-level API client. Resource methods are generated onto this type.
 #[derive(Clone, Debug)]
 pub struct Client {
@@ -127,6 +129,8 @@ impl Client {
     }
 
     async fn send_with_retry(&self, builder: reqwest::RequestBuilder) -> Result<reqwest::Response> {
+        // Set the key before the first attempt, so that every retry sends the same one.
+        let builder = with_idempotency_key(builder);
         let Some(cache) = &self.workload_identity else {
             return self.send_attempts(builder, should_retry).await;
         };
@@ -185,6 +189,23 @@ impl Client {
             }
         }
     }
+}
+
+/// Adds a new idempotency key to a request that is not a GET, unless the caller set one.
+fn with_idempotency_key(builder: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+    // A request that cannot be cloned is invalid or has a streaming body. It is never retried.
+    let Some(Ok(request)) = builder.try_clone().map(|clone| clone.build()) else {
+        return builder;
+    };
+    let headers = request.headers();
+    if request.method() == reqwest::Method::GET
+        || headers.contains_key(IDEMPOTENCY_HEADER)
+        || headers.contains_key("idempotency-key")
+    {
+        return builder;
+    }
+    let key = format!("stainless-rust-{:032x}", rand::random::<u128>());
+    builder.header(IDEMPOTENCY_HEADER, key)
 }
 
 fn should_retry(status: u16, headers: &reqwest::header::HeaderMap) -> bool {
