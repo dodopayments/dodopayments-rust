@@ -1618,6 +1618,67 @@ pub struct DisputeListResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DisputeEvidence {
+    pub id: String,
+    pub created_at: String,
+    pub files: Vec<crate::models::DisputeEvidenceFile>,
+    pub access_log_id: Option<String>,
+    pub dispute_id: Option<String>,
+    pub evidence_doc_id: Option<String>,
+    pub product_service_details: Option<String>,
+    pub product_type: Option<String>,
+    pub reason_to_win: Option<String>,
+    pub remarks: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DisputeEvidenceFile {
+    pub file_id: String,
+    pub content_type: Option<String>,
+    pub evidence_type: Option<Box<crate::models::EvidenceFileType>>,
+    pub file_name: Option<String>,
+    pub size_bytes: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct EvidenceFileInput {
+    pub file_id: String,
+    pub file_name: String,
+    pub evidence_type: Option<Box<crate::models::EvidenceFileType>>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum EvidenceFileType {
+    #[serde(rename = "receipt")]
+    Receipt,
+    #[serde(rename = "customer_communication")]
+    CustomerCommunication,
+    #[serde(rename = "shipping_documentation")]
+    ShippingDocumentation,
+    #[serde(rename = "service_documentation")]
+    ServiceDocumentation,
+    #[serde(rename = "refund_policy")]
+    RefundPolicy,
+    #[serde(rename = "cancellation_policy")]
+    CancellationPolicy,
+    #[serde(rename = "terms_of_service")]
+    TermsOfService,
+    #[serde(rename = "access_activity_log")]
+    AccessActivityLog,
+    #[serde(rename = "other")]
+    Other,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct EvidenceFileUpload {
+    pub expires_at: String,
+    pub file_id: String,
+    pub upload_url: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutListResponse {
     pub amount: i64,
     pub business_id: String,
@@ -5396,6 +5457,20 @@ pub struct RefundsCreateParams {
     pub metadata: Option<Box<crate::models::Metadata>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct DisputesChallengeParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub files: Option<Vec<crate::models::EvidenceFileInput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_service_details: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason_to_win: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
