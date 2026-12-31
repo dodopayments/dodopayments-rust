@@ -29,6 +29,7 @@ pub struct CheckoutSessionBillingAddress {
 pub struct CheckoutSessionCustomization {
     pub checkout_variant: Option<String>,
     pub force_language: Option<String>,
+    pub google_pay_button_style: Option<String>,
     pub payment_method_layout: Option<String>,
     pub show_inline_discount_input: Option<bool>,
     pub show_non_express_payment_methods: Option<bool>,
@@ -885,6 +886,7 @@ pub struct Subscription {
     pub subscription_period_interval: Box<crate::models::TimeInterval>,
     pub tax_inclusive: bool,
     pub trial_period_days: i64,
+    pub trial_type: Box<crate::models::TrialType>,
     pub cancellation_comment: Option<String>,
     pub cancellation_feedback: Option<Box<crate::models::CancellationFeedback>>,
     pub cancelled_at: Option<String>,
@@ -903,6 +905,8 @@ pub struct Subscription {
     pub scheduled_change: Option<Box<crate::models::ScheduledPlanChange>>,
     pub tax_id: Option<String>,
     pub trial_amount: Option<i64>,
+    pub trial_end: Option<String>,
+    pub trial_start: Option<String>,
     pub usage_threshold_amount: Option<i64>,
     pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
@@ -942,6 +946,18 @@ pub enum TimeInterval {
     Week,
     Month,
     Year,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum TrialType {
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "free")]
+    Free,
+    #[serde(rename = "paid")]
+    Paid,
     #[serde(other)]
     Unknown,
 }
@@ -1020,6 +1036,7 @@ pub struct SubscriptionListResponse {
     pub subscription_period_interval: Box<crate::models::TimeInterval>,
     pub tax_inclusive: bool,
     pub trial_period_days: i64,
+    pub trial_type: Box<crate::models::TrialType>,
     pub cancelled_at: Option<String>,
     pub cancelled_by: Option<Box<crate::models::SubscriptionCancelledBy>>,
     pub collection_method: Option<Box<crate::models::CollectionMethod>>,
@@ -1034,6 +1051,8 @@ pub struct SubscriptionListResponse {
     pub scheduled_change: Option<Box<crate::models::ScheduledPlanChange>>,
     pub tax_id: Option<String>,
     pub trial_amount: Option<i64>,
+    pub trial_end: Option<String>,
+    pub trial_start: Option<String>,
     pub usage_threshold_amount: Option<i64>,
     pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
@@ -1595,9 +1614,13 @@ pub struct GetDispute {
     pub payment_id: String,
     pub payment_provider: String,
     pub respond_by: String,
+    pub draft_updated_at: Option<String>,
     pub fee: Option<Box<crate::models::FeeAmount>>,
     pub is_resolved_by_rdr: Option<bool>,
+    pub network: Option<String>,
+    pub network_reason_code: Option<String>,
     pub reason: Option<String>,
+    pub reason_title: Option<String>,
     pub remarks: Option<String>,
     pub terms_accepted_at: Option<String>,
 }
@@ -1614,7 +1637,12 @@ pub struct DisputeListResponse {
     pub payment_id: String,
     pub payment_provider: String,
     pub respond_by: String,
+    pub customer_email: Option<String>,
+    pub draft_updated_at: Option<String>,
     pub is_resolved_by_rdr: Option<bool>,
+    pub network: Option<String>,
+    pub network_reason_code: Option<String>,
+    pub reason_title: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -4546,6 +4574,7 @@ pub enum ModerationProvenance {
 pub struct ModerationRetrieveUsageResponse {
     pub daily: Vec<serde_json::Value>,
     pub screens_to_next_block: i64,
+    pub test_screens: Option<serde_json::Value>,
     pub unbilled_screens: i64,
 }
 
@@ -4555,6 +4584,7 @@ pub struct ModerationScreenResponse {
     pub compound_triggered: bool,
     pub decision: Box<crate::models::ModerationDecision>,
     pub latency_ms: i64,
+    pub mock: bool,
     pub normalized_applied: bool,
     pub notes: Vec<String>,
     pub passes: i64,
