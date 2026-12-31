@@ -5068,6 +5068,20 @@ pub struct DisputesResource {
 }
 
 impl DisputesResource {
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn evidences(&self) -> DisputesEvidencesResource {
+        DisputesEvidencesResource {
+            client: self.client.clone(),
+        }
+    }
+
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn evidence_files(&self) -> DisputesEvidenceFilesResource {
+        DisputesEvidenceFilesResource {
+            client: self.client.clone(),
+        }
+    }
+
     #[must_use = "request builders do nothing until you send or await them"]
     pub fn retrieve(&self) -> DisputesRetrieveBuilder {
         DisputesRetrieveBuilder {
@@ -5081,6 +5095,23 @@ impl DisputesResource {
         DisputesListBuilder {
             client: self.client.clone(),
             query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn accept(&self) -> DisputesAcceptBuilder {
+        DisputesAcceptBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn challenge(&self) -> DisputesChallengeBuilder {
+        DisputesChallengeBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+            body: None,
         }
     }
 }
@@ -5180,6 +5211,330 @@ impl std::future::IntoFuture for DisputesListBuilder {
                             crate::models::DisputeListResponse,
                         >,
                     >,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesAcceptBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+}
+
+impl DisputesAcceptBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.accept",
+                param: "dispute_id",
+            })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/accept",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesAcceptBuilder {
+    type Output = crate::error::Result<crate::models::GetDispute>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::GetDispute>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesChallengeBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+    body: Option<crate::models::DisputesChallengeParams>,
+}
+
+impl DisputesChallengeBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::DisputesChallengeParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.challenge",
+                param: "dispute_id",
+            })?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "disputes.challenge",
+        })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/challenge",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesChallengeBuilder {
+    type Output = crate::error::Result<crate::models::GetDispute>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::GetDispute>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct DisputesEvidencesResource {
+    client: crate::Client,
+}
+
+impl DisputesEvidencesResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve(&self) -> DisputesEvidencesRetrieveBuilder {
+        DisputesEvidencesRetrieveBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+            evidence_id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn list(&self) -> DisputesEvidencesListBuilder {
+        DisputesEvidencesListBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+            query: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesEvidencesRetrieveBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+    evidence_id: Option<String>,
+}
+
+impl DisputesEvidencesRetrieveBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn evidence_id(mut self, evidence_id: impl Into<String>) -> Self {
+        self.evidence_id = Some(evidence_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::DisputeEvidence> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidences.retrieve",
+                param: "dispute_id",
+            })?;
+        let evidence_id = self
+            .evidence_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidences.retrieve",
+                param: "evidence_id",
+            })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/evidences/{evidence_id}",
+            &[
+                ("dispute_id", dispute_id.as_str()),
+                ("evidence_id", evidence_id.as_str()),
+            ],
+        );
+        let request = client.request(reqwest::Method::GET, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesEvidencesRetrieveBuilder {
+    type Output = crate::error::Result<crate::models::DisputeEvidence>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::DisputeEvidence>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesEvidencesListBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+    query: Option<serde_json::Value>,
+}
+
+impl DisputesEvidencesListBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(
+        self,
+    ) -> crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
+    > {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidences.list",
+                param: "dispute_id",
+            })?;
+        let query = self.query;
+        let path = build_path(
+            "/disputes/{dispute_id}/evidences",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let mut request = client.request(reqwest::Method::GET, &path);
+        if let Some(query) = &query {
+            request = request.query(query);
+        }
+        let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>>(request).await?;
+        page.set_pagination_context(crate::client::PaginationContext::new(
+            client.clone(),
+            reqwest::Method::GET,
+            path,
+            query.unwrap_or_else(|| serde_json::json!({})),
+        ));
+        Ok(page)
+    }
+}
+
+impl std::future::IntoFuture for DisputesEvidencesListBuilder {
+    type Output = crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
+    >;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<
+                        crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
+                    >,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct DisputesEvidenceFilesResource {
+    client: crate::Client,
+}
+
+impl DisputesEvidenceFilesResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn create(&self) -> DisputesEvidenceFilesCreateBuilder {
+        DisputesEvidenceFilesCreateBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesEvidenceFilesCreateBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+}
+
+impl DisputesEvidenceFilesCreateBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::EvidenceFileUpload> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidence_files.create",
+                param: "dispute_id",
+            })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/evidence-files",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesEvidenceFilesCreateBuilder {
+    type Output = crate::error::Result<crate::models::EvidenceFileUpload>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<crate::models::EvidenceFileUpload>,
                 > + Send
                 + 'static,
         >,
