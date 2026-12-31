@@ -1432,6 +1432,138 @@ async fn discounts_retrieve_reservations() {
 }
 
 #[tokio::test]
+async fn upsell_funnels_create() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client
+        .upsell_funnels()
+        .create()
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_retrieve() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.upsell_funnels().retrieve().id(id).await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_update() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .upsell_funnels()
+        .update()
+        .id(id)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_list() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client
+        .upsell_funnels()
+        .list()
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_archive() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.upsell_funnels().archive().id(id).await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_publish() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.upsell_funnels().publish().id(id).await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_restore() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.upsell_funnels().restore().id(id).await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_retrieve_product_options() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let _ = client
+        .upsell_funnels()
+        .retrieve_product_options()
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_retrieve_report() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .upsell_funnels()
+        .retrieve_report()
+        .id(id)
+        .query(serde_json::json!({}))
+        .await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_unpublish() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.upsell_funnels().unpublish().id(id).await;
+}
+
+#[tokio::test]
+async fn upsell_funnels_update_draft() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client
+        .upsell_funnels()
+        .update_draft()
+        .id(id)
+        .body(Default::default())
+        .await;
+}
+
+#[tokio::test]
+async fn upsell_journeys_retrieve() {
+    let Some(client) = make_client() else {
+        return;
+    };
+    let id = "id";
+    let _ = client.upsell_journeys().retrieve().id(id).await;
+}
+
+#[tokio::test]
 async fn addons_create() {
     let Some(client) = make_client() else {
         return;

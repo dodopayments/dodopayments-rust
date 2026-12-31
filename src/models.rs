@@ -54,6 +54,7 @@ pub struct CheckoutSessionFlags {
     pub allow_editing_addons: Option<bool>,
     pub allow_phone_number_collection: Option<bool>,
     pub allow_tax_id: Option<bool>,
+    pub allow_upsell: Option<bool>,
     pub always_create_new_customer: Option<bool>,
     pub redirect_immediately: Option<bool>,
     pub require_cardholder_name: Option<bool>,
@@ -389,6 +390,7 @@ pub struct Payment {
     pub three_ds_status: Option<Box<crate::models::ThreeDSStatus>>,
     pub three_ds_version: Option<String>,
     pub updated_at: Option<String>,
+    pub upsell_journey_id: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -734,6 +736,7 @@ pub struct PaymentListResponse {
     pub three_ds_flow: Option<Box<crate::models::ThreeDSFlow>>,
     pub three_ds_status: Option<Box<crate::models::ThreeDSStatus>>,
     pub three_ds_version: Option<String>,
+    pub upsell_journey_id: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -2900,6 +2903,276 @@ pub struct DiscountRetrieveReservationsResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellDraftOffer {
+    pub key: String,
+    pub kind: Box<crate::models::UpsellOfferKind>,
+    pub product_id: String,
+    pub accepted: Option<String>,
+    pub addons: Option<Vec<crate::models::UpsellOfferAddon>>,
+    pub condition: Option<Box<crate::models::UpsellOfferCondition>>,
+    pub declined: Option<String>,
+    pub discount_id: Option<String>,
+    pub headline: Option<String>,
+    pub timer_seconds: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnel {
+    pub id: String,
+    pub created_at: String,
+    pub name: String,
+    pub status: Box<crate::models::UpsellFunnelStatus>,
+    pub updated_at: String,
+    pub draft: Option<Box<crate::models::UpsellFunnelVersion>>,
+    pub live_version: Option<Box<crate::models::UpsellFunnelVersion>>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelDraft {
+    pub offers: Vec<crate::models::UpsellDraftOffer>,
+    pub triggers: Vec<crate::models::UpsellFunnelTrigger>,
+    pub first_offer: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelListItem {
+    pub id: String,
+    pub created_at: String,
+    pub has_draft: bool,
+    pub name: String,
+    pub offer_count: i64,
+    pub status: Box<crate::models::UpsellFunnelStatus>,
+    pub triggers: Vec<crate::models::UpsellTriggerSummary>,
+    pub updated_at: String,
+    pub live_version_id: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UpsellFunnelStatus {
+    #[serde(rename = "draft")]
+    Draft,
+    #[serde(rename = "live")]
+    Live,
+    #[serde(rename = "archived")]
+    Archived,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelTrigger {
+    pub ref_id: String,
+    pub scope: Box<crate::models::UpsellTriggerScope>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelVersion {
+    pub id: String,
+    pub offers: Vec<crate::models::UpsellOffer>,
+    pub triggers: Vec<crate::models::UpsellFunnelTrigger>,
+    pub version_no: i64,
+    pub first_offer: Option<String>,
+    pub published_at: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellLiveCollection {
+    pub collection_id: String,
+    pub funnel_id: String,
+    pub funnel_name: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellLiveProduct {
+    pub funnel_id: String,
+    pub funnel_name: String,
+    pub product_id: String,
+    pub collection_id: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellOffer {
+    pub id: String,
+    pub addons: Vec<crate::models::UpsellOfferAddon>,
+    pub kind: Box<crate::models::UpsellOfferKind>,
+    pub product_id: String,
+    pub accepted: Option<String>,
+    pub condition: Option<Box<crate::models::UpsellOfferCondition>>,
+    pub declined: Option<String>,
+    pub discount_id: Option<String>,
+    pub headline: Option<String>,
+    pub timer_seconds: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellOfferAddon {
+    pub addon_id: String,
+    pub default_quantity: i64,
+    pub max_quantity: i64,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum UpsellOfferCondition {
+    Variant0(serde_json::Value),
+    Variant1(serde_json::Value),
+    Variant2(serde_json::Value),
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UpsellOfferKind {
+    #[serde(rename = "purchase")]
+    Purchase,
+    #[serde(rename = "upgrade")]
+    Upgrade,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellProductOptions {
+    pub live_collections: Vec<crate::models::UpsellLiveCollection>,
+    pub live_products: Vec<crate::models::UpsellLiveProduct>,
+    pub upgrade_products: Vec<crate::models::UpsellUpgradeProduct>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellReport {
+    pub edges: Vec<crate::models::UpsellReportEdge>,
+    pub journeys: i64,
+    pub offers: Vec<crate::models::UpsellReportOffer>,
+    pub version_no: i64,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellReportEdge {
+    pub count: i64,
+    pub from: String,
+    pub to: String,
+    pub outcome: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellReportOffer {
+    pub accepted: i64,
+    pub declined: i64,
+    pub failed: i64,
+    pub kind: Box<crate::models::UpsellOfferKind>,
+    pub offer_id: String,
+    pub open: i64,
+    pub product_id: String,
+    pub revenue: Vec<crate::models::UpsellReportRevenue>,
+    pub shown: i64,
+    pub skipped: i64,
+    pub timed_out: i64,
+    pub condition: Option<Box<crate::models::UpsellOfferCondition>>,
+    pub product_name: Option<String>,
+    pub take_rate: Option<f64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellReportRevenue {
+    pub amount: i64,
+    pub currency: String,
+    pub payments: i64,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UpsellTriggerScope {
+    #[serde(rename = "product")]
+    Product,
+    #[serde(rename = "collection")]
+    Collection,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellTriggerSummary {
+    pub ref_id: String,
+    pub scope: Box<crate::models::UpsellTriggerScope>,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellUpgradeProduct {
+    pub product_id: String,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellJourney {
+    pub id: String,
+    pub created_at: String,
+    pub customer_id: String,
+    pub expires_at: String,
+    pub first_payment_id: String,
+    pub funnel_id: String,
+    pub status: Box<crate::models::UpsellJourneyStatus>,
+    pub steps: Vec<crate::models::UpsellJourneyStep>,
+    pub version_no: i64,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UpsellJourneyStatus {
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "completed")]
+    Completed,
+    #[serde(rename = "expired")]
+    Expired,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpsellJourneyStep {
+    pub created_at: String,
+    pub currency: Box<crate::models::Currency>,
+    pub offer_id: String,
+    pub outcome: Box<crate::models::UpsellStepOutcome>,
+    pub payment_ids: Vec<String>,
+    pub seq: i64,
+    pub updated_at: String,
+    pub pay_mode: Option<Box<crate::models::UpsellPayMode>>,
+    pub quote_total: Option<i64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UpsellPayMode {
+    #[serde(rename = "one_click")]
+    OneClick,
+    #[serde(rename = "wallet")]
+    Wallet,
+    #[serde(rename = "form")]
+    Form,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub enum UpsellStepOutcome {
+    #[serde(rename = "shown")]
+    Shown,
+    #[serde(rename = "skipped")]
+    Skipped,
+    #[serde(rename = "paying")]
+    Paying,
+    #[serde(rename = "processing")]
+    Processing,
+    #[serde(rename = "accepted")]
+    Accepted,
+    #[serde(rename = "declined")]
+    Declined,
+    #[serde(rename = "timed_out")]
+    TimedOut,
+    #[serde(rename = "failed")]
+    Failed,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddonPriceTier {
     pub min: i64,
     pub unit_price: i64,
@@ -4864,6 +5137,8 @@ pub struct PaymentsCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub adaptive_currency_fees_inclusive: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub allow_upsell: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allowed_payment_method_types: Option<Vec<crate::models::PaymentMethodTypes>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub billing_currency: Option<Box<crate::models::Currency>>,
@@ -4907,6 +5182,8 @@ pub struct SubscriptionsCreateParams {
     pub quantity: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub addons: Option<Vec<crate::models::AttachAddon>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allow_upsell: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub allowed_payment_method_types: Option<Vec<crate::models::PaymentMethodTypes>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5693,6 +5970,28 @@ pub struct DiscountsUpdateParams {
     pub r#type: Option<Box<crate::models::DiscountType>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage_limit: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelsCreateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelsUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct UpsellFunnelsUpdateDraftParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub offers: Option<Vec<crate::models::UpsellDraftOffer>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub triggers: Option<Vec<crate::models::UpsellFunnelTrigger>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_offer: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
