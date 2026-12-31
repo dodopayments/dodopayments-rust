@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.136.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.135.0...v1.136.0) (2026-12-31)
+
+
+### Features
+
+* **api:** trial dates on subscriptions, dispute list filters and network details, Google Pay button style; sync spec to prod 1.129.15 ([551a82b](https://github.com/dodopayments/dodopayments-rust/commit/551a82b2b8821addced81d9c481616401363267c))
+
 ## [1.135.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.134.0...v1.135.0) (2026-12-31)
 
 
