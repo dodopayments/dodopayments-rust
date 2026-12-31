@@ -130,7 +130,7 @@ dependencies = [
 
 [[package]]
 name = "dodopayments"
-version = "1.135.0"
+version = "1.136.0"
 dependencies = [
  "futures",
  "httpdate",
