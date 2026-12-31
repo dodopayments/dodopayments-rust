@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.135.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.134.0...v1.135.0) (2026-12-31)
+
+
+### Features
+
+* **api:** dispute challenge, accept and evidences; stop auto-pagination from skipping the second page ([aaa4f13](https://github.com/dodopayments/dodopayments-rust/commit/aaa4f13b3ce68642cca4b9d222d33df7ebb211e4))
+* **api:** object change webhooks, payment cancel, discount reservations and session expire; sync spec to prod 1.128.19 ([ae56d6c](https://github.com/dodopayments/dodopayments-rust/commit/ae56d6c32b672a53e9311198e445d25031743398))
+* **api:** object change webhooks, payment cancel, discount reservations and session expire; sync spec to prod 1.128.19 ([0edf519](https://github.com/dodopayments/dodopayments-rust/commit/0edf5191777023cdf6b27090615e6a44b23c2ab3))
+
 ## [1.134.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.133.0...v1.134.0) (2026-12-21)
 
 
