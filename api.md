@@ -166,6 +166,21 @@ Methods:
 
 - <code title="get /disputes/{dispute_id}">client.disputes().retrieve().dispute_id(dispute_id: impl Into&lt;String&gt;) -&gt; Result&lt;GetDispute&gt;</code>
 - <code title="get /disputes">client.disputes().list().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;DisputeListResponse&gt;&gt;</code>
+- <code title="post /disputes/{dispute_id}/accept">client.disputes().accept().dispute_id(dispute_id: impl Into&lt;String&gt;) -&gt; Result&lt;GetDispute&gt;</code>
+- <code title="post /disputes/{dispute_id}/challenge">client.disputes().challenge().dispute_id(dispute_id: impl Into&lt;String&gt;).body(body: DisputesChallengeParams) -&gt; Result&lt;GetDispute&gt;</code>
+
+## Evidences
+
+Methods:
+
+- <code title="get /disputes/{dispute_id}/evidences/{evidence_id}">client.disputes().evidences().retrieve().dispute_id(dispute_id: impl Into&lt;String&gt;).evidence_id(evidence_id: impl Into&lt;String&gt;) -&gt; Result&lt;DisputeEvidence&gt;</code>
+- <code title="get /disputes/{dispute_id}/evidences">client.disputes().evidences().list().dispute_id(dispute_id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;DisputeEvidence&gt;&gt;</code>
+
+## EvidenceFiles
+
+Methods:
+
+- <code title="post /disputes/{dispute_id}/evidence-files">client.disputes().evidence_files().create().dispute_id(dispute_id: impl Into&lt;String&gt;) -&gt; Result&lt;EvidenceFileUpload&gt;</code>
 
 # Payouts
 
@@ -248,6 +263,28 @@ Methods:
 - <code title="delete /discounts/{discount_id}">client.discounts().delete().discount_id(discount_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
 - <code title="get /discounts/code/{code}">client.discounts().retrieve_by_code().code(code: impl Into&lt;String&gt;) -&gt; Result&lt;Discount&gt;</code>
 - <code title="get /discounts/{discount_id}/reservations">client.discounts().retrieve_reservations().discount_id(discount_id: impl Into&lt;String&gt;) -&gt; Result&lt;DiscountRetrieveReservationsResponse&gt;</code>
+
+# UpsellFunnels
+
+Methods:
+
+- <code title="post /upsell-funnels">client.upsell_funnels().create().body(body: UpsellFunnelsCreateParams) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="get /upsell-funnels/{id}">client.upsell_funnels().retrieve().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="patch /upsell-funnels/{id}">client.upsell_funnels().update().id(id: impl Into&lt;String&gt;).body(body: UpsellFunnelsUpdateParams) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="get /upsell-funnels">client.upsell_funnels().list().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;UpsellFunnelListItem&gt;&gt;</code>
+- <code title="post /upsell-funnels/{id}/archive">client.upsell_funnels().archive().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="post /upsell-funnels/{id}/publish">client.upsell_funnels().publish().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="post /upsell-funnels/{id}/restore">client.upsell_funnels().restore().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="get /upsell-funnels/product-options">client.upsell_funnels().retrieve_product_options().query(query: serde_json::Value) -&gt; Result&lt;UpsellProductOptions&gt;</code>
+- <code title="get /upsell-funnels/{id}/report">client.upsell_funnels().retrieve_report().id(id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;UpsellReport&gt;</code>
+- <code title="post /upsell-funnels/{id}/unpublish">client.upsell_funnels().unpublish().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;UpsellFunnel&gt;</code>
+- <code title="put /upsell-funnels/{id}/draft">client.upsell_funnels().update_draft().id(id: impl Into&lt;String&gt;).body(body: UpsellFunnelsUpdateDraftParams) -&gt; Result&lt;UpsellFunnel&gt;</code>
+
+# UpsellJourneys
+
+Methods:
+
+- <code title="get /upsell-journeys/{id}">client.upsell_journeys().retrieve().id(id: impl Into&lt;String&gt;) -&gt; Result&lt;UpsellJourney&gt;</code>
 
 # Addons
 

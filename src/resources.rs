@@ -137,6 +137,20 @@ impl crate::Client {
     }
 
     #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn upsell_funnels(&self) -> UpsellFunnelsResource {
+        UpsellFunnelsResource {
+            client: self.clone(),
+        }
+    }
+
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn upsell_journeys(&self) -> UpsellJourneysResource {
+        UpsellJourneysResource {
+            client: self.clone(),
+        }
+    }
+
+    #[must_use = "resource accessors do nothing unless chained to a request"]
     pub fn addons(&self) -> AddonsResource {
         AddonsResource {
             client: self.clone(),
@@ -5068,6 +5082,20 @@ pub struct DisputesResource {
 }
 
 impl DisputesResource {
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn evidences(&self) -> DisputesEvidencesResource {
+        DisputesEvidencesResource {
+            client: self.client.clone(),
+        }
+    }
+
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn evidence_files(&self) -> DisputesEvidenceFilesResource {
+        DisputesEvidenceFilesResource {
+            client: self.client.clone(),
+        }
+    }
+
     #[must_use = "request builders do nothing until you send or await them"]
     pub fn retrieve(&self) -> DisputesRetrieveBuilder {
         DisputesRetrieveBuilder {
@@ -5081,6 +5109,23 @@ impl DisputesResource {
         DisputesListBuilder {
             client: self.client.clone(),
             query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn accept(&self) -> DisputesAcceptBuilder {
+        DisputesAcceptBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn challenge(&self) -> DisputesChallengeBuilder {
+        DisputesChallengeBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+            body: None,
         }
     }
 }
@@ -5180,6 +5225,330 @@ impl std::future::IntoFuture for DisputesListBuilder {
                             crate::models::DisputeListResponse,
                         >,
                     >,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesAcceptBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+}
+
+impl DisputesAcceptBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.accept",
+                param: "dispute_id",
+            })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/accept",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesAcceptBuilder {
+    type Output = crate::error::Result<crate::models::GetDispute>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::GetDispute>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesChallengeBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+    body: Option<crate::models::DisputesChallengeParams>,
+}
+
+impl DisputesChallengeBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::DisputesChallengeParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.challenge",
+                param: "dispute_id",
+            })?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "disputes.challenge",
+        })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/challenge",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesChallengeBuilder {
+    type Output = crate::error::Result<crate::models::GetDispute>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::GetDispute>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct DisputesEvidencesResource {
+    client: crate::Client,
+}
+
+impl DisputesEvidencesResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve(&self) -> DisputesEvidencesRetrieveBuilder {
+        DisputesEvidencesRetrieveBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+            evidence_id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn list(&self) -> DisputesEvidencesListBuilder {
+        DisputesEvidencesListBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+            query: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesEvidencesRetrieveBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+    evidence_id: Option<String>,
+}
+
+impl DisputesEvidencesRetrieveBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn evidence_id(mut self, evidence_id: impl Into<String>) -> Self {
+        self.evidence_id = Some(evidence_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::DisputeEvidence> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidences.retrieve",
+                param: "dispute_id",
+            })?;
+        let evidence_id = self
+            .evidence_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidences.retrieve",
+                param: "evidence_id",
+            })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/evidences/{evidence_id}",
+            &[
+                ("dispute_id", dispute_id.as_str()),
+                ("evidence_id", evidence_id.as_str()),
+            ],
+        );
+        let request = client.request(reqwest::Method::GET, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesEvidencesRetrieveBuilder {
+    type Output = crate::error::Result<crate::models::DisputeEvidence>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::DisputeEvidence>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesEvidencesListBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+    query: Option<serde_json::Value>,
+}
+
+impl DisputesEvidencesListBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(
+        self,
+    ) -> crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
+    > {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidences.list",
+                param: "dispute_id",
+            })?;
+        let query = self.query;
+        let path = build_path(
+            "/disputes/{dispute_id}/evidences",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let mut request = client.request(reqwest::Method::GET, &path);
+        if let Some(query) = &query {
+            request = request.query(query);
+        }
+        let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>>(request).await?;
+        page.set_pagination_context(crate::client::PaginationContext::new(
+            client.clone(),
+            reqwest::Method::GET,
+            path,
+            query.unwrap_or_else(|| serde_json::json!({})),
+        ));
+        Ok(page)
+    }
+}
+
+impl std::future::IntoFuture for DisputesEvidencesListBuilder {
+    type Output = crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
+    >;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<
+                        crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
+                    >,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct DisputesEvidenceFilesResource {
+    client: crate::Client,
+}
+
+impl DisputesEvidenceFilesResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn create(&self) -> DisputesEvidenceFilesCreateBuilder {
+        DisputesEvidenceFilesCreateBuilder {
+            client: self.client.clone(),
+            dispute_id: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DisputesEvidenceFilesCreateBuilder {
+    client: crate::Client,
+    dispute_id: Option<String>,
+}
+
+impl DisputesEvidenceFilesCreateBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn dispute_id(mut self, dispute_id: impl Into<String>) -> Self {
+        self.dispute_id = Some(dispute_id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::EvidenceFileUpload> {
+        let client = self.client;
+        let dispute_id = self
+            .dispute_id
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "disputes.evidence_files.create",
+                param: "dispute_id",
+            })?;
+        let path = build_path(
+            "/disputes/{dispute_id}/evidence-files",
+            &[("dispute_id", dispute_id.as_str())],
+        );
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DisputesEvidenceFilesCreateBuilder {
+    type Output = crate::error::Result<crate::models::EvidenceFileUpload>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<crate::models::EvidenceFileUpload>,
                 > + Send
                 + 'static,
         >,
@@ -7169,6 +7538,660 @@ impl std::future::IntoFuture for DiscountsRetrieveReservationsBuilder {
                         crate::models::DiscountRetrieveReservationsResponse,
                     >,
                 > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsResource {
+    client: crate::Client,
+}
+
+impl UpsellFunnelsResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn create(&self) -> UpsellFunnelsCreateBuilder {
+        UpsellFunnelsCreateBuilder {
+            client: self.client.clone(),
+            body: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve(&self) -> UpsellFunnelsRetrieveBuilder {
+        UpsellFunnelsRetrieveBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn update(&self) -> UpsellFunnelsUpdateBuilder {
+        UpsellFunnelsUpdateBuilder {
+            client: self.client.clone(),
+            id: None,
+            body: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn list(&self) -> UpsellFunnelsListBuilder {
+        UpsellFunnelsListBuilder {
+            client: self.client.clone(),
+            query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn archive(&self) -> UpsellFunnelsArchiveBuilder {
+        UpsellFunnelsArchiveBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn publish(&self) -> UpsellFunnelsPublishBuilder {
+        UpsellFunnelsPublishBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn restore(&self) -> UpsellFunnelsRestoreBuilder {
+        UpsellFunnelsRestoreBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve_product_options(&self) -> UpsellFunnelsRetrieveProductOptionsBuilder {
+        UpsellFunnelsRetrieveProductOptionsBuilder {
+            client: self.client.clone(),
+            query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve_report(&self) -> UpsellFunnelsRetrieveReportBuilder {
+        UpsellFunnelsRetrieveReportBuilder {
+            client: self.client.clone(),
+            id: None,
+            query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn unpublish(&self) -> UpsellFunnelsUnpublishBuilder {
+        UpsellFunnelsUnpublishBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn update_draft(&self) -> UpsellFunnelsUpdateDraftBuilder {
+        UpsellFunnelsUpdateDraftBuilder {
+            client: self.client.clone(),
+            id: None,
+            body: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsCreateBuilder {
+    client: crate::Client,
+    body: Option<crate::models::UpsellFunnelsCreateParams>,
+}
+
+impl UpsellFunnelsCreateBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::UpsellFunnelsCreateParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "upsell_funnels.create",
+        })?;
+        let path = "/upsell-funnels".to_string();
+        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsCreateBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsRetrieveBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl UpsellFunnelsRetrieveBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.retrieve",
+            param: "id",
+        })?;
+        let path = build_path("/upsell-funnels/{id}", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::GET, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsRetrieveBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsUpdateBuilder {
+    client: crate::Client,
+    id: Option<String>,
+    body: Option<crate::models::UpsellFunnelsUpdateParams>,
+}
+
+impl UpsellFunnelsUpdateBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::UpsellFunnelsUpdateParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.update",
+            param: "id",
+        })?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "upsell_funnels.update",
+        })?;
+        let path = build_path("/upsell-funnels/{id}", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsUpdateBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsListBuilder {
+    client: crate::Client,
+    query: Option<serde_json::Value>,
+}
+
+impl UpsellFunnelsListBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(
+        self,
+    ) -> crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::UpsellFunnelListItem>,
+    > {
+        let client = self.client;
+        let query = self.query;
+        let path = "/upsell-funnels".to_string();
+        let mut request = client.request(reqwest::Method::GET, &path);
+        if let Some(query) = &query {
+            request = request.query(query);
+        }
+        let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::UpsellFunnelListItem>>(request).await?;
+        page.set_pagination_context(crate::client::PaginationContext::new(
+            client.clone(),
+            reqwest::Method::GET,
+            path,
+            query.unwrap_or_else(|| serde_json::json!({})),
+        ));
+        Ok(page)
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsListBuilder {
+    type Output = crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::UpsellFunnelListItem>,
+    >;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<
+                        crate::models::DefaultPageNumberPagination<
+                            crate::models::UpsellFunnelListItem,
+                        >,
+                    >,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsArchiveBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl UpsellFunnelsArchiveBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.archive",
+            param: "id",
+        })?;
+        let path = build_path("/upsell-funnels/{id}/archive", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsArchiveBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsPublishBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl UpsellFunnelsPublishBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.publish",
+            param: "id",
+        })?;
+        let path = build_path("/upsell-funnels/{id}/publish", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsPublishBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsRestoreBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl UpsellFunnelsRestoreBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.restore",
+            param: "id",
+        })?;
+        let path = build_path("/upsell-funnels/{id}/restore", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsRestoreBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsRetrieveProductOptionsBuilder {
+    client: crate::Client,
+    query: Option<serde_json::Value>,
+}
+
+impl UpsellFunnelsRetrieveProductOptionsBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellProductOptions> {
+        let client = self.client;
+        let query = self.query;
+        let path = "/upsell-funnels/product-options".to_string();
+        let mut request = client.request(reqwest::Method::GET, &path);
+        if let Some(query) = &query {
+            request = request.query(query);
+        }
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsRetrieveProductOptionsBuilder {
+    type Output = crate::error::Result<crate::models::UpsellProductOptions>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<crate::models::UpsellProductOptions>,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsRetrieveReportBuilder {
+    client: crate::Client,
+    id: Option<String>,
+    query: Option<serde_json::Value>,
+}
+
+impl UpsellFunnelsRetrieveReportBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellReport> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.retrieve_report",
+            param: "id",
+        })?;
+        let query = self.query;
+        let path = build_path("/upsell-funnels/{id}/report", &[("id", id.as_str())]);
+        let mut request = client.request(reqwest::Method::GET, &path);
+        if let Some(query) = &query {
+            request = request.query(query);
+        }
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsRetrieveReportBuilder {
+    type Output = crate::error::Result<crate::models::UpsellReport>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellReport>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsUnpublishBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl UpsellFunnelsUnpublishBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.unpublish",
+            param: "id",
+        })?;
+        let path = build_path("/upsell-funnels/{id}/unpublish", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::POST, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsUnpublishBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellFunnelsUpdateDraftBuilder {
+    client: crate::Client,
+    id: Option<String>,
+    body: Option<crate::models::UpsellFunnelsUpdateDraftParams>,
+}
+
+impl UpsellFunnelsUpdateDraftBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::UpsellFunnelsUpdateDraftParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellFunnel> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_funnels.update_draft",
+            param: "id",
+        })?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "upsell_funnels.update_draft",
+        })?;
+        let path = build_path("/upsell-funnels/{id}/draft", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::PUT, &path).json(&body);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellFunnelsUpdateDraftBuilder {
+    type Output = crate::error::Result<crate::models::UpsellFunnel>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellFunnel>>
+                + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct UpsellJourneysResource {
+    client: crate::Client,
+}
+
+impl UpsellJourneysResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn retrieve(&self) -> UpsellJourneysRetrieveBuilder {
+        UpsellJourneysRetrieveBuilder {
+            client: self.client.clone(),
+            id: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct UpsellJourneysRetrieveBuilder {
+    client: crate::Client,
+    id: Option<String>,
+}
+
+impl UpsellJourneysRetrieveBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::UpsellJourney> {
+        let client = self.client;
+        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
+            operation: "upsell_journeys.retrieve",
+            param: "id",
+        })?;
+        let path = build_path("/upsell-journeys/{id}", &[("id", id.as_str())]);
+        let request = client.request(reqwest::Method::GET, &path);
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for UpsellJourneysRetrieveBuilder {
+    type Output = crate::error::Result<crate::models::UpsellJourney>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<Output = crate::error::Result<crate::models::UpsellJourney>>
+                + Send
                 + 'static,
         >,
     >;
