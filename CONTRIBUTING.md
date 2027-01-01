@@ -42,17 +42,11 @@ cargo run --example my_example
 
 ## Running tests
 
-The integration tests under `tests/` are smoke tests that run against a mock server seeded from the OpenAPI specification. They skip automatically when `TEST_API_BASE_URL` is not set, so `cargo test` is always safe to run.
-
-To run them against a mock server:
-
 ```sh
-# Start a mock server (defaults to http://localhost:4010)
-./scripts/mock
-
-# In another terminal, point the tests at it
-TEST_API_BASE_URL=http://localhost:4010 ./scripts/test
+./scripts/test     # cargo test
 ```
+
+The tests in `tests/` start their own mock server on the local machine. They need no API key.
 
 ## Releases
 

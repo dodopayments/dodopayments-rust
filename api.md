@@ -45,21 +45,21 @@ Methods:
 
 - <code title="post /billing/invoices">client.invoices().create().body(body: InvoicesCreateParams) -&gt; Result&lt;Invoice&gt;</code>
 - <code title="get /billing/invoices/{invoice_id}">client.invoices().retrieve().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;Invoice&gt;</code>
-- <code title="patch /billing/invoices/{invoice_id}">client.invoices().update().invoice_id(invoice_id: impl Into&lt;String&gt;).body(body: InvoicesUpdateParams) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="patch /billing/invoices/{invoice_id}">client.invoices().update().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString).body(body: InvoicesUpdateParams) -&gt; Result&lt;Invoice&gt;</code>
 - <code title="get /billing/invoices">client.invoices().list().query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;Invoice&gt;&gt;</code>
-- <code title="delete /billing/invoices/{invoice_id}">client.invoices().delete().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
+- <code title="delete /billing/invoices/{invoice_id}">client.invoices().delete().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString) -&gt; Result&lt;()&gt;</code>
 - <code title="post /billing/invoices/{invoice_id}/notes">client.invoices().add_note().invoice_id(invoice_id: impl Into&lt;String&gt;).body(body: InvoicesAddNoteParams) -&gt; Result&lt;Invoice&gt;</code>
 - <code title="post /billing/invoices/{invoice_id}/hosted-link">client.invoices().create_hosted_link().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;InvoiceCreateHostedLinkResponse&gt;</code>
 - <code title="post /billing/invoices/{invoice_id}/duplicate">client.invoices().duplicate().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;Invoice&gt;</code>
-- <code title="post /billing/invoices/{invoice_id}/finalize">client.invoices().finalize().invoice_id(invoice_id: impl Into&lt;String&gt;).body(body: InvoicesFinalizeParams) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="post /billing/invoices/{invoice_id}/finalize">client.invoices().finalize().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString).body(body: InvoicesFinalizeParams) -&gt; Result&lt;Invoice&gt;</code>
 - <code title="get /billing/invoices/{invoice_id}/events">client.invoices().list_events().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;InvoiceListEventsResponse&gt;</code>
-- <code title="post /billing/invoices/{invoice_id}/mark-uncollectable">client.invoices().mark_uncollectable().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="post /billing/invoices/{invoice_id}/mark-uncollectable">client.invoices().mark_uncollectable().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString) -&gt; Result&lt;Invoice&gt;</code>
 - <code title="post /billing/invoices/preview">client.invoices().preview().body(body: InvoicesPreviewParams).query(query: serde_json::Value) -&gt; Result&lt;Vec&lt;u8&gt;&gt;</code>
 - <code title="get /billing/invoices/{invoice_id}/preview">client.invoices().preview_existing().invoice_id(invoice_id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;Vec&lt;u8&gt;&gt;</code>
-- <code title="post /billing/invoices/{invoice_id}/retry">client.invoices().retry().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;Invoice&gt;</code>
-- <code title="post /billing/invoices/{invoice_id}/send">client.invoices().send().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;Invoice&gt;</code>
-- <code title="post /billing/invoices/{invoice_id}/dunning">client.invoices().update_dunning().invoice_id(invoice_id: impl Into&lt;String&gt;).body(body: InvoicesUpdateDunningParams) -&gt; Result&lt;Invoice&gt;</code>
-- <code title="post /billing/invoices/{invoice_id}/void">client.invoices().void().invoice_id(invoice_id: impl Into&lt;String&gt;) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="post /billing/invoices/{invoice_id}/retry">client.invoices().retry().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="post /billing/invoices/{invoice_id}/send">client.invoices().send().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="post /billing/invoices/{invoice_id}/dunning">client.invoices().update_dunning().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString).body(body: InvoicesUpdateDunningParams) -&gt; Result&lt;Invoice&gt;</code>
+- <code title="post /billing/invoices/{invoice_id}/void">client.invoices().void().invoice_id(invoice_id: impl Into&lt;String&gt;).if_match(if_match: impl ToString) -&gt; Result&lt;Invoice&gt;</code>
 
 ## Payments
 
@@ -312,6 +312,8 @@ Methods:
 - <code title="get /webhooks">client.webhooks().list().query(query: serde_json::Value) -&gt; Result&lt;CursorPagePagination&lt;WebhookDetails&gt;&gt;</code>
 - <code title="delete /webhooks/{webhook_id}">client.webhooks().delete().webhook_id(webhook_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
 - <code title="get /webhooks/{webhook_id}/secret">client.webhooks().retrieve_secret().webhook_id(webhook_id: impl Into&lt;String&gt;) -&gt; Result&lt;WebhookRetrieveSecretResponse&gt;</code>
+- <code>client.webhooks().unsafe_unwrap(payload: impl AsRef&lt;[u8]&gt;) -&gt; Result&lt;WebhookEvent&gt;</code>
+- <code>client.webhooks().unwrap(payload: impl AsRef&lt;[u8]&gt;, headers: impl IntoIterator&lt;Item = (N, V)&gt;, key: Option&lt;&amp;str&gt;) -&gt; Result&lt;WebhookEvent&gt;</code>
 
 ## Headers
 
