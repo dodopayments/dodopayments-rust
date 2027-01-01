@@ -132,10 +132,12 @@ dependencies = [
 name = "dodopayments"
 version = "1.136.2"
 dependencies = [
+ "base64 0.22.1",
  "futures",
  "httpdate",
  "rand 0.9.5",
  "reqwest",
+ "ring",
  "serde",
  "serde_json",
  "thiserror",
