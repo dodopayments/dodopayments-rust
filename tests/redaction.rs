@@ -21,15 +21,21 @@ async fn debug_output_has_no_api_key_and_no_password() {
         .await
         .expect("first page");
 
-    for output in [
+    for (number, output) in [
         format!("{config:?}"),
         format!("{client:#?}"),
         format!("{:?}", client.payments()),
         format!("{:?}", client.payments().list()),
         format!("{:?}", client.request(reqwest::Method::GET, "/")),
         format!("{page:?}"),
-    ] {
-        assert!(!output.contains(HIDDEN), "{output}");
+    ]
+    .iter()
+    .enumerate()
+    {
+        assert!(
+            !output.contains(HIDDEN),
+            "output {number} shows a credential"
+        );
     }
 }
 
