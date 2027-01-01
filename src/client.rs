@@ -127,6 +127,8 @@ impl Client {
     }
 
     async fn send_with_retry(&self, builder: reqwest::RequestBuilder) -> Result<reqwest::Response> {
+        // Set the key before the first attempt, so that every retry sends the same one.
+        let builder = with_idempotency_key(builder)?;
         let Some(cache) = &self.workload_identity else {
             return self.send_attempts(builder, should_retry).await;
         };
@@ -185,6 +187,25 @@ impl Client {
             }
         }
     }
+}
+
+/// Adds a new idempotency key to a request that is not a GET, unless the caller set one.
+fn with_idempotency_key(builder: reqwest::RequestBuilder) -> Result<reqwest::RequestBuilder> {
+    let Some(header) = crate::IDEMPOTENCY_HEADER else {
+        return Ok(builder);
+    };
+    let (http, request) = builder.build_split();
+    let request = request?;
+    let headers = request.headers();
+    // The API also reads `Idempotency-Key`, and that header wins.
+    let has_key = headers.contains_key(header) || headers.contains_key("idempotency-key");
+    let needs_key = request.method() != reqwest::Method::GET && !has_key;
+    let builder = reqwest::RequestBuilder::from_parts(http, request);
+    if !needs_key {
+        return Ok(builder);
+    }
+    let key = format!("stainless-rust-retry-{:032x}", rand::random::<u128>());
+    Ok(builder.header(header, key))
 }
 
 fn should_retry(status: u16, headers: &reqwest::header::HeaderMap) -> bool {
