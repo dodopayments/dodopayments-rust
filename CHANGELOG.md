@@ -1,17 +1,5 @@
 # Changelog
 
-## [1.136.1](https://github.com/dodopayments/dodopayments-rust/compare/v1.136.0...v1.136.1) (2027-01-01)
-
-
-### Bug Fixes
-
-* **client:** send one idempotency key with all attempts of a call that is not a GET ([0884b75](https://github.com/dodopayments/dodopayments-rust/commit/0884b75dd9f90e14530ae8a638bcf1a75b286718))
-
-
-### Documentation
-
-* name security@dodopayments.com in SECURITY.md ([0884b75](https://github.com/dodopayments/dodopayments-rust/commit/0884b75dd9f90e14530ae8a638bcf1a75b286718))
-
 ## [1.136.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.135.0...v1.136.0) (2026-12-31)
 
 
