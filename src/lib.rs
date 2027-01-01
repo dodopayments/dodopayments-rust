@@ -18,6 +18,7 @@ pub const LIVE_MODE_BASE_URL: &str = "https://live.dodopayments.com";
 pub const TEST_MODE_BASE_URL: &str = "https://test.dodopayments.com";
 pub(crate) const API_KEY_ENV: &str = "DODO_PAYMENTS_API_KEY";
 pub(crate) const BASE_URL_ENV: &str = "DODO_PAYMENTS_BASE_URL";
+pub(crate) const IDEMPOTENCY_HEADER: Option<&str> = Some("X-Idempotency-Key");
 pub const WORKLOAD_IDENTITY_TOKEN_PATH: &str = "/workload-identity/token";
 pub const WORKLOAD_IDENTITY_REVOKE_PATH: &str = "/workload-identity/token/revoke";
 pub(crate) const IDENTITY_PROVIDER_ID_ENV: &str = "DODO_PAYMENTS_IDENTITY_PROVIDER_ID";
