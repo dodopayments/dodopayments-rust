@@ -1,8 +1,10 @@
+mod errors;
+
 use std::time::Duration;
 
 use dodopayments::workload_identity::{self, WorkloadIdentity};
 use dodopayments::{
-    Client, ClientConfig, Error, WORKLOAD_IDENTITY_REVOKE_PATH, WORKLOAD_IDENTITY_TOKEN_PATH,
+    Client, ClientConfig, WORKLOAD_IDENTITY_REVOKE_PATH, WORKLOAD_IDENTITY_TOKEN_PATH,
 };
 use serde_json::json;
 use wiremock::matchers::{body_json, header, method, path};
@@ -179,51 +181,29 @@ async fn api_401_exchanges_and_retries_once_then_surfaces() {
     assert_eq!(response.status(), 401);
 }
 
-#[test]
-fn api_key_with_workload_identity_is_a_config_error() {
-    let result = Client::new(
-        ClientConfig::new("https://test.dodopayments.com")
-            .with_api_key("My API Key")
-            .with_workload_identity(workload_identity()),
-    );
-
-    assert!(matches!(result, Err(Error::Config(_))));
-}
-
 #[tokio::test]
-async fn exchange_invalid_grant_is_a_permission_error() {
+async fn exchange_is_sent_again_after_a_429() {
     let server = MockServer::start().await;
     exchange()
-        .respond_with(ResponseTemplate::new(403).set_body_json(json!({
-            "error": "invalid_grant",
-            "error_description": "no mapping matches the token claims",
-        })))
+        .respond_with(ResponseTemplate::new(429).insert_header("retry-after", "0"))
+        .up_to_n_times(1)
         .expect(1)
         .mount(&server)
         .await;
-    Mock::given(method("GET"))
-        .and(path("/payments"))
-        .respond_with(ResponseTemplate::new(200))
-        .expect(0)
+    exchange()
+        .respond_with(token_response("access-1", 3600))
+        .expect(1)
         .mount(&server)
         .await;
-    let client = client(&server);
+    api_call("access-1")
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
 
-    let error = client
-        .send(client.request(reqwest::Method::GET, "/payments"))
-        .await
-        .expect_err("the exchange is refused");
+    let response = list_payments(&client(&server)).await;
 
-    match error {
-        Error::Api { status, message } => {
-            assert_eq!(status, 403);
-            assert_eq!(
-                message,
-                "invalid_grant: no mapping matches the token claims"
-            );
-        }
-        other => panic!("unexpected error: {other}"),
-    }
+    assert_eq!(response.status(), 200);
 }
 
 #[tokio::test]
