@@ -6,7 +6,7 @@ Most of the code in this repository is generated. The `lib/` and `examples/` dir
 
 ### Prerequisites
 
-Install a recent Rust toolchain (1.75 or later), for example with [rustup](https://rustup.rs):
+Install the stable Rust toolchain (1.88 or later), for example with [rustup](https://rustup.rs):
 
 ```sh
 rustup toolchain install stable
