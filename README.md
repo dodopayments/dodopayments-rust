@@ -12,6 +12,8 @@ cargo add dodopayments
 
 Or add it to your `Cargo.toml` manually:
 
+<!-- x-release-please-start-version -->
+
 ```toml
 [dependencies]
 dodopayments = "1.136.1"
@@ -19,9 +21,20 @@ tokio = { version = "1", features = ["full"] }
 serde_json = "1"
 ```
 
+<!-- x-release-please-end -->
+
 ## Requirements
 
 Rust 1.75 or later.
+
+Rust 1.88 or later needs no setup. On an older version, some of the newest dependencies do not build, so Cargo must select older ones:
+
+- Rust 1.85 to 1.87: set `edition = "2024"` or `resolver = "3"` in your `Cargo.toml`.
+- Rust 1.75 to 1.84: set `rust-version = "1.75"` in your `Cargo.toml`. Then create `Cargo.lock` with Cargo 1.84 or later:
+
+```sh
+CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo generate-lockfile
+```
 
 ## Usage
 

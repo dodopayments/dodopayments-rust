@@ -11,4 +11,4 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   exit 0
 fi
 
-npx --yes @stoplight/prism-cli@~5.8 mock "$SPEC"
+npx --yes @stoplight/prism-cli@~5.16 mock "$SPEC"
