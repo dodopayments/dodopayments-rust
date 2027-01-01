@@ -93,13 +93,28 @@ pub struct CheckoutSessionRequest {
     pub tax_id: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionResponse {
     pub session_id: String,
     pub checkout_url: Option<String>,
     pub client_secret: Option<String>,
     pub payment_id: Option<String>,
     pub publishable_key: Option<String>,
+}
+
+impl std::fmt::Debug for CheckoutSessionResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckoutSessionResponse")
+            .field("session_id", &self.session_id)
+            .field("checkout_url", &self.checkout_url)
+            .field(
+                "client_secret",
+                &self.client_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("payment_id", &self.payment_id)
+            .field("publishable_key", &self.publishable_key)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -235,7 +250,7 @@ pub enum ChargeType {
     Unknown,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreateNewCustomer {
     pub email: String,
     pub name: String,
@@ -244,19 +259,49 @@ pub struct CreateNewCustomer {
     pub preferred_locale: Option<Box<crate::models::Locale>>,
 }
 
+impl std::fmt::Debug for CreateNewCustomer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateNewCustomer")
+            .field("email", &self.email)
+            .field("name", &self.name)
+            .field("create_new_customer", &self.create_new_customer)
+            .field(
+                "phone_number",
+                &self.phone_number.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("preferred_locale", &self.preferred_locale)
+            .finish()
+    }
+}
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomFieldResponse {
     pub key: String,
     pub value: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerLimitedDetails {
     pub customer_id: String,
     pub email: String,
     pub name: String,
     pub metadata: Option<Box<crate::models::Metadata>>,
     pub phone_number: Option<String>,
+}
+
+impl std::fmt::Debug for CustomerLimitedDetails {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CustomerLimitedDetails")
+            .field("customer_id", &self.customer_id)
+            .field("email", &self.email)
+            .field("name", &self.name)
+            .field("metadata", &self.metadata)
+            .field(
+                "phone_number",
+                &self.phone_number.as_ref().map(|_| "[REDACTED]"),
+            )
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -318,11 +363,24 @@ pub struct ManualRetryState {
     pub retry_available_at: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct NewCustomer {
     pub email: String,
     pub name: Option<String>,
     pub phone_number: Option<String>,
+}
+
+impl std::fmt::Debug for NewCustomer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NewCustomer")
+            .field("email", &self.email)
+            .field("name", &self.name)
+            .field(
+                "phone_number",
+                &self.phone_number.as_ref().map(|_| "[REDACTED]"),
+            )
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -685,7 +743,7 @@ pub enum ThreeDSStatus {
     Unknown,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentCreateResponse {
     pub client_secret: String,
     pub customer: Box<crate::models::CustomerLimitedDetails>,
@@ -697,6 +755,23 @@ pub struct PaymentCreateResponse {
     pub expires_on: Option<String>,
     pub payment_link: Option<String>,
     pub product_cart: Option<Vec<crate::models::OneTimeProductCartItem>>,
+}
+
+impl std::fmt::Debug for PaymentCreateResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PaymentCreateResponse")
+            .field("client_secret", &"[REDACTED]")
+            .field("customer", &self.customer)
+            .field("metadata", &self.metadata)
+            .field("payment_id", &self.payment_id)
+            .field("total_amount", &self.total_amount)
+            .field("discount_id", &self.discount_id)
+            .field("discount_ids", &self.discount_ids)
+            .field("expires_on", &self.expires_on)
+            .field("payment_link", &self.payment_link)
+            .field("product_cart", &self.product_cart)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -992,7 +1067,7 @@ pub enum UsageThresholdFailureAction {
     Unknown,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionCreateResponse {
     pub addons: Vec<crate::models::AddonCartResponseItem>,
     pub customer: Box<crate::models::CustomerLimitedDetails>,
@@ -1008,6 +1083,30 @@ pub struct SubscriptionCreateResponse {
     pub one_time_product_cart: Option<Vec<serde_json::Value>>,
     pub payment_link: Option<String>,
     pub trial_amount: Option<i64>,
+}
+
+impl std::fmt::Debug for SubscriptionCreateResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SubscriptionCreateResponse")
+            .field("addons", &self.addons)
+            .field("customer", &self.customer)
+            .field("metadata", &self.metadata)
+            .field("payment_id", &self.payment_id)
+            .field("payment_method_required", &self.payment_method_required)
+            .field("recurring_pre_tax_amount", &self.recurring_pre_tax_amount)
+            .field("subscription_id", &self.subscription_id)
+            .field(
+                "client_secret",
+                &self.client_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("discount_id", &self.discount_id)
+            .field("discount_ids", &self.discount_ids)
+            .field("expires_on", &self.expires_on)
+            .field("one_time_product_cart", &self.one_time_product_cart)
+            .field("payment_link", &self.payment_link)
+            .field("trial_amount", &self.trial_amount)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1057,7 +1156,7 @@ pub struct SubscriptionListResponse {
     pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionChangePlanResponse {
     pub client_secret: Option<String>,
     pub expires_on: Option<String>,
@@ -1065,6 +1164,22 @@ pub struct SubscriptionChangePlanResponse {
     pub payment_id: Option<String>,
     pub payment_link: Option<String>,
     pub refund_id: Option<String>,
+}
+
+impl std::fmt::Debug for SubscriptionChangePlanResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SubscriptionChangePlanResponse")
+            .field(
+                "client_secret",
+                &self.client_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("expires_on", &self.expires_on)
+            .field("invoice_id", &self.invoice_id)
+            .field("payment_id", &self.payment_id)
+            .field("payment_link", &self.payment_link)
+            .field("refund_id", &self.refund_id)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1099,12 +1214,26 @@ pub struct SubscriptionStartTrialResponse {
     pub trial_ends_at: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUpdatePaymentMethodResponse {
     pub client_secret: Option<String>,
     pub expires_on: Option<String>,
     pub payment_id: Option<String>,
     pub payment_link: Option<String>,
+}
+
+impl std::fmt::Debug for SubscriptionUpdatePaymentMethodResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SubscriptionUpdatePaymentMethodResponse")
+            .field(
+                "client_secret",
+                &self.client_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("expires_on", &self.expires_on)
+            .field("payment_id", &self.payment_id)
+            .field("payment_link", &self.payment_link)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1251,7 +1380,7 @@ pub struct LicenseValidateResponse {
     pub valid: bool,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKey {
     pub id: String,
     pub brand_id: String,
@@ -1268,6 +1397,28 @@ pub struct LicenseKey {
     pub external_license_id: Option<String>,
     pub payment_id: Option<String>,
     pub subscription_id: Option<String>,
+}
+
+impl std::fmt::Debug for LicenseKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LicenseKey")
+            .field("id", &self.id)
+            .field("brand_id", &self.brand_id)
+            .field("business_id", &self.business_id)
+            .field("created_at", &self.created_at)
+            .field("customer_id", &self.customer_id)
+            .field("instances_count", &self.instances_count)
+            .field("key", &"[REDACTED]")
+            .field("product_id", &self.product_id)
+            .field("source", &self.source)
+            .field("status", &self.status)
+            .field("activations_limit", &self.activations_limit)
+            .field("expires_at", &self.expires_at)
+            .field("external_license_id", &self.external_license_id)
+            .field("payment_id", &self.payment_id)
+            .field("subscription_id", &self.subscription_id)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -1291,7 +1442,7 @@ pub struct LicenseKeyInstance {
     pub name: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct Customer {
     pub business_id: String,
     pub created_at: String,
@@ -1303,6 +1454,26 @@ pub struct Customer {
     pub metadata: Option<Box<crate::models::Metadata>>,
     pub phone_number: Option<String>,
     pub preferred_locale: Option<Box<crate::models::Locale>>,
+}
+
+impl std::fmt::Debug for Customer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Customer")
+            .field("business_id", &self.business_id)
+            .field("created_at", &self.created_at)
+            .field("customer_id", &self.customer_id)
+            .field("email", &self.email)
+            .field("name", &self.name)
+            .field("blocked_at", &self.blocked_at)
+            .field("blocklist_entry_id", &self.blocklist_entry_id)
+            .field("metadata", &self.metadata)
+            .field(
+                "phone_number",
+                &self.phone_number.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("preferred_locale", &self.preferred_locale)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -3048,9 +3219,17 @@ pub struct WebhookDetails {
     pub rate_limit: Option<i64>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct WebhookRetrieveSecretResponse {
     pub secret: String,
+}
+
+impl std::fmt::Debug for WebhookRetrieveSecretResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebhookRetrieveSecretResponse")
+            .field("secret", &"[REDACTED]")
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -3629,6 +3808,7 @@ pub struct SubscriptionUpdatedWebhookEvent {
     pub r#type: String,
 }
 
+#[deprecated(note = "it can give an event the model of another event, use `WebhookEvent`")]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum UnsafeUnwrapWebhookEvent {
@@ -3720,6 +3900,7 @@ pub enum UnsafeUnwrapWebhookEvent {
     SubscriptionUpdatedWebhookEvent(Box<crate::models::SubscriptionUpdatedWebhookEvent>),
 }
 
+#[deprecated(note = "it can give an event the model of another event, use `WebhookEvent`")]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum UnwrapWebhookEvent {
@@ -4370,7 +4551,7 @@ pub struct EntitlementGrant {
     pub subscription_id: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeyGrant {
     pub id: String,
     pub activations_used: i64,
@@ -4379,6 +4560,20 @@ pub struct LicenseKeyGrant {
     pub activations_limit: Option<i64>,
     pub expires_at: Option<String>,
     pub external_license_id: Option<String>,
+}
+
+impl std::fmt::Debug for LicenseKeyGrant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LicenseKeyGrant")
+            .field("id", &self.id)
+            .field("activations_used", &self.activations_used)
+            .field("key", &"[REDACTED]")
+            .field("status", &self.status)
+            .field("activations_limit", &self.activations_limit)
+            .field("expires_at", &self.expires_at)
+            .field("external_license_id", &self.external_license_id)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -4593,7 +4788,7 @@ pub struct ModerationScreenResponse {
     pub triggered: Vec<crate::models::ModerationCategory>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct AppInstallationRetrieveSettingsResponse {
     pub action_needed: bool,
     pub app_id: String,
@@ -4604,6 +4799,22 @@ pub struct AppInstallationRetrieveSettingsResponse {
     pub live_manifest_version: Option<i64>,
     pub manifest_version: Option<i64>,
     pub updated_at: Option<String>,
+}
+
+impl std::fmt::Debug for AppInstallationRetrieveSettingsResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AppInstallationRetrieveSettingsResponse")
+            .field("action_needed", &self.action_needed)
+            .field("app_id", &self.app_id)
+            .field("installation_id", &self.installation_id)
+            .field("invalid_keys", &self.invalid_keys)
+            .field("secrets", &"[REDACTED]")
+            .field("values", &self.values)
+            .field("live_manifest_version", &self.live_manifest_version)
+            .field("manifest_version", &self.manifest_version)
+            .field("updated_at", &self.updated_at)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -4659,17 +4870,331 @@ pub struct MeResponse {
     pub business_name: Option<String>,
 }
 
+/// The event of a webhook.
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum WebhookEvent {
+    /// `abandoned_checkout.detected`
+    AbandonedCheckoutDetected(Box<crate::models::AbandonedCheckoutDetectedWebhookEvent>),
+    /// `abandoned_checkout.recovered`
+    AbandonedCheckoutRecovered(Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>),
+    /// `checkout_session.blocked`
+    CheckoutSessionBlocked(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
+    /// `checkout_session.created`
+    CheckoutSessionCreated(Box<crate::models::CheckoutSessionCreatedWebhookEvent>),
+    /// `checkout_session.expired`
+    CheckoutSessionExpired(Box<crate::models::CheckoutSessionExpiredWebhookEvent>),
+    /// `checkout_session.updated`
+    CheckoutSessionUpdated(Box<crate::models::CheckoutSessionUpdatedWebhookEvent>),
+    /// `credit.added`
+    CreditAdded(Box<crate::models::CreditAddedWebhookEvent>),
+    /// `credit.auto_top_up.failed`
+    CreditAutoTopUpFailed(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
+    /// `credit.auto_top_up.succeeded`
+    CreditAutoTopUpSucceeded(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
+    /// `credit.balance_low`
+    CreditBalanceLow(Box<crate::models::CreditBalanceLowWebhookEvent>),
+    /// `credit.deducted`
+    CreditDeducted(Box<crate::models::CreditDeductedWebhookEvent>),
+    /// `credit.expired`
+    CreditExpired(Box<crate::models::CreditExpiredWebhookEvent>),
+    /// `credit.manual_adjustment`
+    CreditManualAdjustment(Box<crate::models::CreditManualAdjustmentWebhookEvent>),
+    /// `credit.overage_charged`
+    CreditOverageCharged(Box<crate::models::CreditOverageChargedWebhookEvent>),
+    /// `credit.overage_reset`
+    CreditOverageReset(Box<crate::models::CreditOverageResetWebhookEvent>),
+    /// `credit.rolled_over`
+    CreditRolledOver(Box<crate::models::CreditRolledOverWebhookEvent>),
+    /// `credit.rollover_forfeited`
+    CreditRolloverForfeited(Box<crate::models::CreditRolloverForfeitedWebhookEvent>),
+    /// `customer.created`
+    CustomerCreated(Box<crate::models::CustomerCreatedWebhookEvent>),
+    /// `customer.updated`
+    CustomerUpdated(Box<crate::models::CustomerUpdatedWebhookEvent>),
+    /// `discount.created`
+    DiscountCreated(Box<crate::models::DiscountCreatedWebhookEvent>),
+    /// `discount.deleted`
+    DiscountDeleted(Box<crate::models::DiscountDeletedWebhookEvent>),
+    /// `discount.updated`
+    DiscountUpdated(Box<crate::models::DiscountUpdatedWebhookEvent>),
+    /// `dispute.accepted`
+    DisputeAccepted(Box<crate::models::DisputeAcceptedWebhookEvent>),
+    /// `dispute.cancelled`
+    DisputeCancelled(Box<crate::models::DisputeCancelledWebhookEvent>),
+    /// `dispute.challenged`
+    DisputeChallenged(Box<crate::models::DisputeChallengedWebhookEvent>),
+    /// `dispute.expired`
+    DisputeExpired(Box<crate::models::DisputeExpiredWebhookEvent>),
+    /// `dispute.lost`
+    DisputeLost(Box<crate::models::DisputeLostWebhookEvent>),
+    /// `dispute.opened`
+    DisputeOpened(Box<crate::models::DisputeOpenedWebhookEvent>),
+    /// `dispute.won`
+    DisputeWon(Box<crate::models::DisputeWonWebhookEvent>),
+    /// `dunning.recovered`
+    DunningRecovered(Box<crate::models::DunningRecoveredWebhookEvent>),
+    /// `dunning.started`
+    DunningStarted(Box<crate::models::DunningStartedWebhookEvent>),
+    /// `entitlement_grant.created`
+    EntitlementGrantCreated(Box<crate::models::EntitlementGrantCreatedWebhookEvent>),
+    /// `entitlement_grant.delivered`
+    EntitlementGrantDelivered(Box<crate::models::EntitlementGrantDeliveredWebhookEvent>),
+    /// `entitlement_grant.failed`
+    EntitlementGrantFailed(Box<crate::models::EntitlementGrantFailedWebhookEvent>),
+    /// `entitlement_grant.revoked`
+    EntitlementGrantRevoked(Box<crate::models::EntitlementGrantRevokedWebhookEvent>),
+    /// `invoice.finalized`
+    InvoiceFinalized(Box<crate::models::InvoiceFinalizedWebhookEvent>),
+    /// `invoice.marked_uncollectable`
+    InvoiceMarkedUncollectable(Box<crate::models::InvoiceMarkedUncollectableWebhookEvent>),
+    /// `invoice.paid`
+    InvoicePaid(Box<crate::models::InvoicePaidWebhookEvent>),
+    /// `invoice.past_due`
+    InvoicePastDue(Box<crate::models::InvoicePastDueWebhookEvent>),
+    /// `invoice.payment_failed`
+    InvoicePaymentFailed(Box<crate::models::InvoicePaymentFailedWebhookEvent>),
+    /// `invoice.reopened`
+    InvoiceReopened(Box<crate::models::InvoiceReopenedWebhookEvent>),
+    /// `invoice.sent`
+    InvoiceSent(Box<crate::models::InvoiceSentWebhookEvent>),
+    /// `invoice.voided`
+    InvoiceVoided(Box<crate::models::InvoiceVoidedWebhookEvent>),
+    /// `license_key.created`
+    LicenseKeyCreated(Box<crate::models::LicenseKeyCreatedWebhookEvent>),
+    /// `payment.cancelled`
+    PaymentCancelled(Box<crate::models::PaymentCancelledWebhookEvent>),
+    /// `payment.failed`
+    PaymentFailed(Box<crate::models::PaymentFailedWebhookEvent>),
+    /// `payment.processing`
+    PaymentProcessing(Box<crate::models::PaymentProcessingWebhookEvent>),
+    /// `payment.succeeded`
+    PaymentSucceeded(Box<crate::models::PaymentSucceededWebhookEvent>),
+    /// `payout.created`
+    PayoutCreated(Box<crate::models::PayoutCreatedWebhookEvent>),
+    /// `payout.failed`
+    PayoutFailed(Box<crate::models::PayoutFailedWebhookEvent>),
+    /// `payout.in_progress`
+    PayoutInProgress(Box<crate::models::PayoutInProgressWebhookEvent>),
+    /// `payout.on_hold`
+    PayoutOnHold(Box<crate::models::PayoutOnHoldWebhookEvent>),
+    /// `payout.success`
+    PayoutSuccess(Box<crate::models::PayoutSuccessWebhookEvent>),
+    /// `product.created`
+    ProductCreated(Box<crate::models::ProductCreatedWebhookEvent>),
+    /// `product.updated`
+    ProductUpdated(Box<crate::models::ProductUpdatedWebhookEvent>),
+    /// `refund.failed`
+    RefundFailed(Box<crate::models::RefundFailedWebhookEvent>),
+    /// `refund.succeeded`
+    RefundSucceeded(Box<crate::models::RefundSucceededWebhookEvent>),
+    /// `subscription.active`
+    SubscriptionActive(Box<crate::models::SubscriptionActiveWebhookEvent>),
+    /// `subscription.cancelled`
+    SubscriptionCancelled(Box<crate::models::SubscriptionCancelledWebhookEvent>),
+    /// `subscription.expired`
+    SubscriptionExpired(Box<crate::models::SubscriptionExpiredWebhookEvent>),
+    /// `subscription.failed`
+    SubscriptionFailed(Box<crate::models::SubscriptionFailedWebhookEvent>),
+    /// `subscription.on_hold`
+    SubscriptionOnHold(Box<crate::models::SubscriptionOnHoldWebhookEvent>),
+    /// `subscription.past_due`
+    SubscriptionPastDue(Box<crate::models::SubscriptionPastDueWebhookEvent>),
+    /// `subscription.paused`
+    SubscriptionPaused(Box<crate::models::SubscriptionPausedWebhookEvent>),
+    /// `subscription.payment_method_inactive`
+    SubscriptionPaymentMethodInactive(
+        Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
+    ),
+    /// `subscription.plan_changed`
+    SubscriptionPlanChanged(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
+    /// `subscription.reactivated`
+    SubscriptionReactivated(Box<crate::models::SubscriptionReactivatedWebhookEvent>),
+    /// `subscription.renewed`
+    SubscriptionRenewed(Box<crate::models::SubscriptionRenewedWebhookEvent>),
+    /// `subscription.unpaused`
+    SubscriptionUnpaused(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
+    /// `subscription.upcoming_resume`
+    SubscriptionUpcomingResume(Box<crate::models::SubscriptionUpcomingResumeWebhookEvent>),
+    /// `subscription.update_payment_method`
+    SubscriptionUpdatePaymentMethod(
+        Box<crate::models::SubscriptionUpdatePaymentMethodWebhookEvent>,
+    ),
+    /// `subscription.updated`
+    SubscriptionUpdated(Box<crate::models::SubscriptionUpdatedWebhookEvent>),
+    /// An event with a `type` that this version of the library does not know, as it arrived.
+    Unknown(serde_json::Value),
+}
+
+impl<'de> serde::Deserialize<'de> for WebhookEvent {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use serde::de::Error as _;
+
+        let value = serde_json::Value::deserialize(deserializer)?;
+        let event = match value["type"].as_str() {
+            Some("abandoned_checkout.detected") => {
+                serde_json::from_value(value).map(Self::AbandonedCheckoutDetected)
+            }
+            Some("abandoned_checkout.recovered") => {
+                serde_json::from_value(value).map(Self::AbandonedCheckoutRecovered)
+            }
+            Some("checkout_session.blocked") => {
+                serde_json::from_value(value).map(Self::CheckoutSessionBlocked)
+            }
+            Some("checkout_session.created") => {
+                serde_json::from_value(value).map(Self::CheckoutSessionCreated)
+            }
+            Some("checkout_session.expired") => {
+                serde_json::from_value(value).map(Self::CheckoutSessionExpired)
+            }
+            Some("checkout_session.updated") => {
+                serde_json::from_value(value).map(Self::CheckoutSessionUpdated)
+            }
+            Some("credit.added") => serde_json::from_value(value).map(Self::CreditAdded),
+            Some("credit.auto_top_up.failed") => {
+                serde_json::from_value(value).map(Self::CreditAutoTopUpFailed)
+            }
+            Some("credit.auto_top_up.succeeded") => {
+                serde_json::from_value(value).map(Self::CreditAutoTopUpSucceeded)
+            }
+            Some("credit.balance_low") => serde_json::from_value(value).map(Self::CreditBalanceLow),
+            Some("credit.deducted") => serde_json::from_value(value).map(Self::CreditDeducted),
+            Some("credit.expired") => serde_json::from_value(value).map(Self::CreditExpired),
+            Some("credit.manual_adjustment") => {
+                serde_json::from_value(value).map(Self::CreditManualAdjustment)
+            }
+            Some("credit.overage_charged") => {
+                serde_json::from_value(value).map(Self::CreditOverageCharged)
+            }
+            Some("credit.overage_reset") => {
+                serde_json::from_value(value).map(Self::CreditOverageReset)
+            }
+            Some("credit.rolled_over") => serde_json::from_value(value).map(Self::CreditRolledOver),
+            Some("credit.rollover_forfeited") => {
+                serde_json::from_value(value).map(Self::CreditRolloverForfeited)
+            }
+            Some("customer.created") => serde_json::from_value(value).map(Self::CustomerCreated),
+            Some("customer.updated") => serde_json::from_value(value).map(Self::CustomerUpdated),
+            Some("discount.created") => serde_json::from_value(value).map(Self::DiscountCreated),
+            Some("discount.deleted") => serde_json::from_value(value).map(Self::DiscountDeleted),
+            Some("discount.updated") => serde_json::from_value(value).map(Self::DiscountUpdated),
+            Some("dispute.accepted") => serde_json::from_value(value).map(Self::DisputeAccepted),
+            Some("dispute.cancelled") => serde_json::from_value(value).map(Self::DisputeCancelled),
+            Some("dispute.challenged") => {
+                serde_json::from_value(value).map(Self::DisputeChallenged)
+            }
+            Some("dispute.expired") => serde_json::from_value(value).map(Self::DisputeExpired),
+            Some("dispute.lost") => serde_json::from_value(value).map(Self::DisputeLost),
+            Some("dispute.opened") => serde_json::from_value(value).map(Self::DisputeOpened),
+            Some("dispute.won") => serde_json::from_value(value).map(Self::DisputeWon),
+            Some("dunning.recovered") => serde_json::from_value(value).map(Self::DunningRecovered),
+            Some("dunning.started") => serde_json::from_value(value).map(Self::DunningStarted),
+            Some("entitlement_grant.created") => {
+                serde_json::from_value(value).map(Self::EntitlementGrantCreated)
+            }
+            Some("entitlement_grant.delivered") => {
+                serde_json::from_value(value).map(Self::EntitlementGrantDelivered)
+            }
+            Some("entitlement_grant.failed") => {
+                serde_json::from_value(value).map(Self::EntitlementGrantFailed)
+            }
+            Some("entitlement_grant.revoked") => {
+                serde_json::from_value(value).map(Self::EntitlementGrantRevoked)
+            }
+            Some("invoice.finalized") => serde_json::from_value(value).map(Self::InvoiceFinalized),
+            Some("invoice.marked_uncollectable") => {
+                serde_json::from_value(value).map(Self::InvoiceMarkedUncollectable)
+            }
+            Some("invoice.paid") => serde_json::from_value(value).map(Self::InvoicePaid),
+            Some("invoice.past_due") => serde_json::from_value(value).map(Self::InvoicePastDue),
+            Some("invoice.payment_failed") => {
+                serde_json::from_value(value).map(Self::InvoicePaymentFailed)
+            }
+            Some("invoice.reopened") => serde_json::from_value(value).map(Self::InvoiceReopened),
+            Some("invoice.sent") => serde_json::from_value(value).map(Self::InvoiceSent),
+            Some("invoice.voided") => serde_json::from_value(value).map(Self::InvoiceVoided),
+            Some("license_key.created") => {
+                serde_json::from_value(value).map(Self::LicenseKeyCreated)
+            }
+            Some("payment.cancelled") => serde_json::from_value(value).map(Self::PaymentCancelled),
+            Some("payment.failed") => serde_json::from_value(value).map(Self::PaymentFailed),
+            Some("payment.processing") => {
+                serde_json::from_value(value).map(Self::PaymentProcessing)
+            }
+            Some("payment.succeeded") => serde_json::from_value(value).map(Self::PaymentSucceeded),
+            Some("payout.created") => serde_json::from_value(value).map(Self::PayoutCreated),
+            Some("payout.failed") => serde_json::from_value(value).map(Self::PayoutFailed),
+            Some("payout.in_progress") => serde_json::from_value(value).map(Self::PayoutInProgress),
+            Some("payout.on_hold") => serde_json::from_value(value).map(Self::PayoutOnHold),
+            Some("payout.success") => serde_json::from_value(value).map(Self::PayoutSuccess),
+            Some("product.created") => serde_json::from_value(value).map(Self::ProductCreated),
+            Some("product.updated") => serde_json::from_value(value).map(Self::ProductUpdated),
+            Some("refund.failed") => serde_json::from_value(value).map(Self::RefundFailed),
+            Some("refund.succeeded") => serde_json::from_value(value).map(Self::RefundSucceeded),
+            Some("subscription.active") => {
+                serde_json::from_value(value).map(Self::SubscriptionActive)
+            }
+            Some("subscription.cancelled") => {
+                serde_json::from_value(value).map(Self::SubscriptionCancelled)
+            }
+            Some("subscription.expired") => {
+                serde_json::from_value(value).map(Self::SubscriptionExpired)
+            }
+            Some("subscription.failed") => {
+                serde_json::from_value(value).map(Self::SubscriptionFailed)
+            }
+            Some("subscription.on_hold") => {
+                serde_json::from_value(value).map(Self::SubscriptionOnHold)
+            }
+            Some("subscription.past_due") => {
+                serde_json::from_value(value).map(Self::SubscriptionPastDue)
+            }
+            Some("subscription.paused") => {
+                serde_json::from_value(value).map(Self::SubscriptionPaused)
+            }
+            Some("subscription.payment_method_inactive") => {
+                serde_json::from_value(value).map(Self::SubscriptionPaymentMethodInactive)
+            }
+            Some("subscription.plan_changed") => {
+                serde_json::from_value(value).map(Self::SubscriptionPlanChanged)
+            }
+            Some("subscription.reactivated") => {
+                serde_json::from_value(value).map(Self::SubscriptionReactivated)
+            }
+            Some("subscription.renewed") => {
+                serde_json::from_value(value).map(Self::SubscriptionRenewed)
+            }
+            Some("subscription.unpaused") => {
+                serde_json::from_value(value).map(Self::SubscriptionUnpaused)
+            }
+            Some("subscription.upcoming_resume") => {
+                serde_json::from_value(value).map(Self::SubscriptionUpcomingResume)
+            }
+            Some("subscription.update_payment_method") => {
+                serde_json::from_value(value).map(Self::SubscriptionUpdatePaymentMethod)
+            }
+            Some("subscription.updated") => {
+                serde_json::from_value(value).map(Self::SubscriptionUpdated)
+            }
+            Some(_) => Ok(Self::Unknown(value)),
+            None => return Err(D::Error::missing_field("type")),
+        };
+        event.map_err(D::Error::custom)
+    }
+}
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DefaultPageNumberPagination<T> {
     pub items: Vec<T>,
     #[serde(flatten)]
     pub extra: std::collections::HashMap<String, serde_json::Value>,
     #[serde(skip)]
-    pagination_context: Option<crate::client::PaginationContext>,
+    pagination_context: Option<crate::pagination::PaginationContext>,
 }
 
 impl<T> DefaultPageNumberPagination<T> {
-    pub(crate) fn set_pagination_context(&mut self, context: crate::client::PaginationContext) {
+    pub(crate) fn set_pagination_context(&mut self, context: crate::pagination::PaginationContext) {
         self.pagination_context = Some(context);
     }
 }
@@ -4716,11 +5241,11 @@ pub struct CursorPagePagination<T> {
     #[serde(flatten)]
     pub extra: std::collections::HashMap<String, serde_json::Value>,
     #[serde(skip)]
-    pagination_context: Option<crate::client::PaginationContext>,
+    pagination_context: Option<crate::pagination::PaginationContext>,
 }
 
 impl<T> CursorPagePagination<T> {
-    pub(crate) fn set_pagination_context(&mut self, context: crate::client::PaginationContext) {
+    pub(crate) fn set_pagination_context(&mut self, context: crate::pagination::PaginationContext) {
         self.pagination_context = Some(context);
     }
 }
@@ -4777,11 +5302,11 @@ pub struct ItemsCursorPagination<T> {
     #[serde(flatten)]
     pub extra: std::collections::HashMap<String, serde_json::Value>,
     #[serde(skip)]
-    pagination_context: Option<crate::client::PaginationContext>,
+    pagination_context: Option<crate::pagination::PaginationContext>,
 }
 
 impl<T> ItemsCursorPagination<T> {
-    pub(crate) fn set_pagination_context(&mut self, context: crate::client::PaginationContext) {
+    pub(crate) fn set_pagination_context(&mut self, context: crate::pagination::PaginationContext) {
         self.pagination_context = Some(context);
     }
 }
@@ -5365,7 +5890,7 @@ pub struct InvoicesUpdateDunningParams {
     pub offsets_days: Option<Vec<i64>>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LicensesActivateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub license_key: Option<String>,
@@ -5373,7 +5898,19 @@ pub struct LicensesActivateParams {
     pub name: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+impl std::fmt::Debug for LicensesActivateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LicensesActivateParams")
+            .field(
+                "license_key",
+                &self.license_key.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("name", &self.name)
+            .finish()
+    }
+}
+
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LicensesDeactivateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub license_key: Option<String>,
@@ -5381,7 +5918,19 @@ pub struct LicensesDeactivateParams {
     pub license_key_instance_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+impl std::fmt::Debug for LicensesDeactivateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LicensesDeactivateParams")
+            .field(
+                "license_key",
+                &self.license_key.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("license_key_instance_id", &self.license_key_instance_id)
+            .finish()
+    }
+}
+
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LicensesValidateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub license_key: Option<String>,
@@ -5389,7 +5938,19 @@ pub struct LicensesValidateParams {
     pub license_key_instance_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+impl std::fmt::Debug for LicensesValidateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LicensesValidateParams")
+            .field(
+                "license_key",
+                &self.license_key.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("license_key_instance_id", &self.license_key_instance_id)
+            .finish()
+    }
+}
+
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeysCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_id: Option<String>,
@@ -5405,6 +5966,20 @@ pub struct LicenseKeysCreateParams {
     pub external_license_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subscription_id: Option<String>,
+}
+
+impl std::fmt::Debug for LicenseKeysCreateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LicenseKeysCreateParams")
+            .field("customer_id", &self.customer_id)
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("product_id", &self.product_id)
+            .field("activations_limit", &self.activations_limit)
+            .field("expires_at", &self.expires_at)
+            .field("external_license_id", &self.external_license_id)
+            .field("subscription_id", &self.subscription_id)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5423,7 +5998,7 @@ pub struct LicenseKeyInstancesUpdateParams {
     pub name: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CustomersCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
@@ -5437,7 +6012,22 @@ pub struct CustomersCreateParams {
     pub preferred_locale: Option<Box<crate::models::Locale>>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+impl std::fmt::Debug for CustomersCreateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CustomersCreateParams")
+            .field("email", &self.email)
+            .field("name", &self.name)
+            .field("metadata", &self.metadata)
+            .field(
+                "phone_number",
+                &self.phone_number.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("preferred_locale", &self.preferred_locale)
+            .finish()
+    }
+}
+
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CustomersUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
@@ -5449,6 +6039,21 @@ pub struct CustomersUpdateParams {
     pub phone_number: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_locale: Option<Box<crate::models::Locale>>,
+}
+
+impl std::fmt::Debug for CustomersUpdateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CustomersUpdateParams")
+            .field("email", &self.email)
+            .field("metadata", &self.metadata)
+            .field("name", &self.name)
+            .field(
+                "phone_number",
+                &self.phone_number.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("preferred_locale", &self.preferred_locale)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5829,7 +6434,7 @@ pub struct BrandsPoliciesUpdateParams {
     pub refund_policy: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct WebhooksCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
@@ -5849,6 +6454,21 @@ pub struct WebhooksCreateParams {
     pub rate_limit: Option<i64>,
 }
 
+impl std::fmt::Debug for WebhooksCreateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebhooksCreateParams")
+            .field("url", &self.url)
+            .field("description", &self.description)
+            .field("disabled", &self.disabled)
+            .field("filter_types", &self.filter_types)
+            .field("headers", &self.headers.as_ref().map(|_| "[REDACTED]"))
+            .field("idempotency_key", &self.idempotency_key)
+            .field("metadata", &self.metadata)
+            .field("rate_limit", &self.rate_limit)
+            .finish()
+    }
+}
+
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct WebhooksUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5865,10 +6485,18 @@ pub struct WebhooksUpdateParams {
     pub url: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct WebhooksHeadersUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub headers: Option<std::collections::HashMap<String, String>>,
+}
+
+impl std::fmt::Debug for WebhooksHeadersUpdateParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebhooksHeadersUpdateParams")
+            .field("headers", &self.headers.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6061,7 +6689,7 @@ pub struct EntitlementsGrantsUpdateParams {
     pub subscription_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementsGrantsFulfillLicenseKeyParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
@@ -6069,6 +6697,16 @@ pub struct EntitlementsGrantsFulfillLicenseKeyParams {
     pub activations_limit: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+}
+
+impl std::fmt::Debug for EntitlementsGrantsFulfillLicenseKeyParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EntitlementsGrantsFulfillLicenseKeyParams")
+            .field("key", &self.key.as_ref().map(|_| "[REDACTED]"))
+            .field("activations_limit", &self.activations_limit)
+            .field("expires_at", &self.expires_at)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]

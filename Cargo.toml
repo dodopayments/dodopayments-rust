@@ -12,6 +12,7 @@ documentation = "https://docs.rs/dodopayments"
 readme = "README.md"
 keywords = ["sdk", "api", "dodopayments"]
 categories = ["api-bindings"]
+exclude = ["scripts/mock"]
 
 [dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
@@ -22,6 +23,8 @@ thiserror = "2"
 futures = "0.3"
 rand = "0.9"
 httpdate = "1"
+base64 = "0.22"
+ring = { version = "0.17", default-features = false }
 
 [dev-dependencies]
 wiremock = "0.6"
