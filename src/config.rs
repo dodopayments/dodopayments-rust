@@ -1,9 +1,11 @@
+use std::fmt;
 use std::time::Duration;
 
+use crate::redaction::hide_password;
 use crate::workload_identity::WorkloadIdentity;
 
 /// Connection settings for the [`crate::Client`].
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct ClientConfig {
     pub base_url: String,
     pub api_key: Option<String>,
@@ -11,6 +13,25 @@ pub struct ClientConfig {
     pub workload_identity: Option<WorkloadIdentity>,
     pub timeout: Duration,
     pub max_retries: u32,
+}
+
+impl fmt::Debug for ClientConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self {
+            base_url,
+            api_key,
+            workload_identity,
+            timeout,
+            max_retries,
+        } = self;
+        f.debug_struct("ClientConfig")
+            .field("base_url", &hide_password(base_url))
+            .field("api_key", &api_key.as_ref().map(|_| "[REDACTED]"))
+            .field("workload_identity", workload_identity)
+            .field("timeout", timeout)
+            .field("max_retries", max_retries)
+            .finish()
+    }
 }
 
 impl ClientConfig {
@@ -31,16 +52,12 @@ impl ClientConfig {
     /// Reads the API key from the environment. If the API key is not set and the identity
     /// provider ID is set, uses workload identity with the detected subject token source.
     pub fn from_env() -> crate::error::Result<Self> {
-        let base_url = std::env::var(crate::BASE_URL_ENV)
-            .ok()
-            .filter(|value| !value.is_empty())
-            .unwrap_or_else(|| crate::DEFAULT_BASE_URL.to_string());
-        if let Ok(api_key) = std::env::var(crate::API_KEY_ENV) {
+        let base_url =
+            env_value(crate::BASE_URL_ENV).unwrap_or_else(|| crate::DEFAULT_BASE_URL.to_string());
+        if let Some(api_key) = env_value(crate::API_KEY_ENV) {
             return Ok(Self::new(base_url).with_api_key(api_key));
         }
-        let source = std::env::var(crate::IDENTITY_PROVIDER_ID_ENV)
-            .ok()
-            .filter(|value| !value.is_empty())
+        let source = env_value(crate::IDENTITY_PROVIDER_ID_ENV)
             .and_then(|_| crate::workload_identity::auto());
         match source {
             Some(source) => {
@@ -77,4 +94,9 @@ impl ClientConfig {
         self.max_retries = max_retries;
         self
     }
+}
+
+/// The value of an environment variable. An empty variable counts as not set.
+pub(crate) fn env_value(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|value| !value.is_empty())
 }

@@ -1,18 +1,17 @@
-fn build_path(template: &str, params: &[(&str, &str)]) -> String {
+/// Puts each parameter into `template` as one path segment.
+fn build_path(template: &str, params: &[(&str, &str)]) -> crate::error::Result<String> {
     let mut path = template.to_string();
     for &(name, value) in params {
+        // `.` and `..` are not valid values.
+        if matches!(value, "." | "..") {
+            return Err(crate::error::Error::Config(format!(
+                "path parameter `{name}` cannot be `{value}`"
+            )));
+        }
         let placeholder = format!("{{{}}}", name);
-        path = path.replace(&placeholder, &encode_path_param(value));
+        path = path.replace(&placeholder, &encode_path_segment(value));
     }
-    path
-}
-
-fn encode_path_param(value: &str) -> String {
-    value
-        .split('/')
-        .map(encode_path_segment)
-        .collect::<Vec<_>>()
-        .join("/")
+    Ok(path)
 }
 
 fn encode_path_segment(segment: &str) -> String {
@@ -28,6 +27,17 @@ fn encode_path_segment(segment: &str) -> String {
         }
     }
     encoded
+}
+
+/// Sends the key of the caller. Without one, the client adds a new key before the first attempt.
+fn set_idempotency_key(
+    request: reqwest::RequestBuilder,
+    key: Option<String>,
+) -> reqwest::RequestBuilder {
+    match key.filter(|key| !key.is_empty()) {
+        Some(key) => request.header("X-Idempotency-Key", key),
+        None => request,
+    }
 }
 
 impl crate::Client {
@@ -253,6 +263,7 @@ impl CheckoutSessionsResource {
         CheckoutSessionsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -269,6 +280,7 @@ impl CheckoutSessionsResource {
         CheckoutSessionsExpireBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -278,6 +290,7 @@ impl CheckoutSessionsResource {
             client: self.client.clone(),
             body: None,
             query: None,
+            idempotency_key: None,
         }
     }
 }
@@ -287,6 +300,7 @@ impl CheckoutSessionsResource {
 pub struct CheckoutSessionsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::CheckoutSessionsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CheckoutSessionsCreateBuilder {
@@ -296,13 +310,23 @@ impl CheckoutSessionsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CheckoutSessionResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "checkout_sessions.create",
         })?;
         let path = "/checkouts".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -339,11 +363,13 @@ impl CheckoutSessionsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::CheckoutSessionStatus> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "checkout_sessions.retrieve",
-            param: "id",
-        })?;
-        let path = build_path("/checkouts/{id}", &[("id", id.as_str())]);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "checkout_sessions.retrieve",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/checkouts/{id}", &[("id", id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -370,6 +396,7 @@ impl std::future::IntoFuture for CheckoutSessionsRetrieveBuilder {
 pub struct CheckoutSessionsExpireBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl CheckoutSessionsExpireBuilder {
@@ -379,14 +406,26 @@ impl CheckoutSessionsExpireBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CheckoutSessionStatus> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "checkout_sessions.expire",
-            param: "id",
-        })?;
-        let path = build_path("/checkouts/{id}/expire", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "checkout_sessions.expire",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/checkouts/{id}/expire", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -413,6 +452,7 @@ pub struct CheckoutSessionsPreviewBuilder {
     client: crate::Client,
     body: Option<crate::models::CheckoutSessionsCreateParams>,
     query: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl CheckoutSessionsPreviewBuilder {
@@ -428,17 +468,27 @@ impl CheckoutSessionsPreviewBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CheckoutSessionPreviewResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "checkout_sessions.preview",
         })?;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/checkouts/preview".to_string();
-        let mut request = client.request(reqwest::Method::POST, &path).json(&body);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .query(&query)
+                .json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -470,6 +520,7 @@ impl PaymentsResource {
         PaymentsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -494,6 +545,7 @@ impl PaymentsResource {
         PaymentsCancelBuilder {
             client: self.client.clone(),
             payment_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -519,6 +571,7 @@ impl PaymentsResource {
         PaymentsRetryBuilder {
             client: self.client.clone(),
             payment_id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -528,6 +581,7 @@ impl PaymentsResource {
 pub struct PaymentsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::PaymentsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl PaymentsCreateBuilder {
@@ -537,13 +591,23 @@ impl PaymentsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::PaymentCreateResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "payments.create",
         })?;
         let path = "/payments".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -580,16 +644,16 @@ impl PaymentsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Payment> {
         let client = self.client;
-        let payment_id = self
-            .payment_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payment_id = self.payment_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payments.retrieve",
                 param: "payment_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payments/{payment_id}",
             &[("payment_id", payment_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -630,18 +694,15 @@ impl PaymentsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::PaymentListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/payments".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::PaymentListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -674,6 +735,7 @@ impl std::future::IntoFuture for PaymentsListBuilder {
 pub struct PaymentsCancelBuilder {
     client: crate::Client,
     payment_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl PaymentsCancelBuilder {
@@ -683,19 +745,29 @@ impl PaymentsCancelBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Payment> {
         let client = self.client;
-        let payment_id = self
-            .payment_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payment_id = self.payment_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payments.cancel",
                 param: "payment_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payments/{payment_id}/cancel",
             &[("payment_id", payment_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -740,21 +812,18 @@ impl PaymentsRetrieveLineItemsBuilder {
         self,
     ) -> crate::error::Result<crate::models::PaymentRetrieveLineItemsResponse> {
         let client = self.client;
-        let payment_id = self
-            .payment_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payment_id = self.payment_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payments.retrieve_line_items",
                 param: "payment_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/payments/{payment_id}/line-items",
             &[("payment_id", payment_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -791,16 +860,16 @@ impl PaymentsRetrieveRetryStateBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::ManualRetryState> {
         let client = self.client;
-        let payment_id = self
-            .payment_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payment_id = self.payment_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payments.retrieve_retry_state",
                 param: "payment_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payments/{payment_id}/retry",
             &[("payment_id", payment_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -826,6 +895,7 @@ impl std::future::IntoFuture for PaymentsRetrieveRetryStateBuilder {
 pub struct PaymentsRetryBuilder {
     client: crate::Client,
     payment_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl PaymentsRetryBuilder {
@@ -835,19 +905,29 @@ impl PaymentsRetryBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ManualRetry> {
         let client = self.client;
-        let payment_id = self
-            .payment_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payment_id = self.payment_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payments.retry",
                 param: "payment_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payments/{payment_id}/retry",
             &[("payment_id", payment_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -878,6 +958,7 @@ impl SubscriptionsResource {
         SubscriptionsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -896,6 +977,7 @@ impl SubscriptionsResource {
             client: self.client.clone(),
             subscription_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -912,6 +994,7 @@ impl SubscriptionsResource {
         SubscriptionsCancelChangePlanBuilder {
             client: self.client.clone(),
             subscription_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -921,6 +1004,7 @@ impl SubscriptionsResource {
             client: self.client.clone(),
             subscription_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -930,6 +1014,7 @@ impl SubscriptionsResource {
             client: self.client.clone(),
             subscription_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -939,6 +1024,7 @@ impl SubscriptionsResource {
             client: self.client.clone(),
             subscription_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -972,6 +1058,7 @@ impl SubscriptionsResource {
         SubscriptionsStartTrialBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -981,6 +1068,7 @@ impl SubscriptionsResource {
             client: self.client.clone(),
             subscription_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -990,6 +1078,7 @@ impl SubscriptionsResource {
 pub struct SubscriptionsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::SubscriptionsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsCreateBuilder {
@@ -999,13 +1088,23 @@ impl SubscriptionsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::SubscriptionCreateResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.create",
         })?;
         let path = "/subscriptions".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -1049,21 +1148,19 @@ impl SubscriptionsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Subscription> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.retrieve",
-                    param: "subscription_id",
-                })?;
-        let query = self.query;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.retrieve",
+                param: "subscription_id",
+            })?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/subscriptions/{subscription_id}",
             &[("subscription_id", subscription_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -1089,6 +1186,7 @@ pub struct SubscriptionsUpdateBuilder {
     client: crate::Client,
     subscription_id: Option<String>,
     body: Option<crate::models::SubscriptionsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsUpdateBuilder {
@@ -1104,22 +1202,33 @@ impl SubscriptionsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Subscription> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.update",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.update",
+                param: "subscription_id",
+            })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.update",
         })?;
         let path = build_path(
             "/subscriptions/{subscription_id}",
             &[("subscription_id", subscription_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -1159,18 +1268,15 @@ impl SubscriptionsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::SubscriptionListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/subscriptions".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::SubscriptionListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -1203,6 +1309,7 @@ impl std::future::IntoFuture for SubscriptionsListBuilder {
 pub struct SubscriptionsCancelChangePlanBuilder {
     client: crate::Client,
     subscription_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsCancelChangePlanBuilder {
@@ -1212,19 +1319,30 @@ impl SubscriptionsCancelChangePlanBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.cancel_change_plan",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.cancel_change_plan",
+                param: "subscription_id",
+            })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/change-plan/scheduled",
             &[("subscription_id", subscription_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -1246,6 +1364,7 @@ pub struct SubscriptionsChangePlanBuilder {
     client: crate::Client,
     subscription_id: Option<String>,
     body: Option<crate::models::SubscriptionsChangePlanParams>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsChangePlanBuilder {
@@ -1261,22 +1380,33 @@ impl SubscriptionsChangePlanBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::SubscriptionChangePlanResponse> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.change_plan",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.change_plan",
+                param: "subscription_id",
+            })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.change_plan",
         })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/change-plan",
             &[("subscription_id", subscription_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -1303,6 +1433,7 @@ pub struct SubscriptionsChargeBuilder {
     client: crate::Client,
     subscription_id: Option<String>,
     body: Option<crate::models::SubscriptionsChargeParams>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsChargeBuilder {
@@ -1318,22 +1449,33 @@ impl SubscriptionsChargeBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::SubscriptionChargeResponse> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.charge",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.charge",
+                param: "subscription_id",
+            })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.charge",
         })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/charge",
             &[("subscription_id", subscription_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -1360,6 +1502,7 @@ pub struct SubscriptionsPreviewChangePlanBuilder {
     client: crate::Client,
     subscription_id: Option<String>,
     body: Option<crate::models::SubscriptionsChangePlanParams>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsPreviewChangePlanBuilder {
@@ -1375,24 +1518,35 @@ impl SubscriptionsPreviewChangePlanBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(
         self,
     ) -> crate::error::Result<crate::models::SubscriptionPreviewChangePlanResponse> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.preview_change_plan",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.preview_change_plan",
+                param: "subscription_id",
+            })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.preview_change_plan",
         })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/change-plan/preview",
             &[("subscription_id", subscription_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -1433,16 +1587,17 @@ impl SubscriptionsRetrieveCreditUsageBuilder {
         self,
     ) -> crate::error::Result<crate::models::SubscriptionRetrieveCreditUsageResponse> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.retrieve_credit_usage",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.retrieve_credit_usage",
+                param: "subscription_id",
+            })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/credit-usage",
             &[("subscription_id", subscription_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -1482,16 +1637,17 @@ impl SubscriptionsRetrieveUpcomingInvoiceBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.retrieve_upcoming_invoice",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.retrieve_upcoming_invoice",
+                param: "subscription_id",
+            })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/upcoming-invoice",
             &[("subscription_id", subscription_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -1541,31 +1697,29 @@ impl SubscriptionsRetrieveUsageHistoryBuilder {
         >,
     > {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.retrieve_usage_history",
-                    param: "subscription_id",
-                })?;
-        let query = self.query;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.retrieve_usage_history",
+                param: "subscription_id",
+            })?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/subscriptions/{subscription_id}/usage-history",
             &[("subscription_id", subscription_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::DefaultPageNumberPagination<
                 crate::models::SubscriptionRetrieveUsageHistoryResponse,
             >>(request)
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -1600,6 +1754,7 @@ impl std::future::IntoFuture for SubscriptionsRetrieveUsageHistoryBuilder {
 pub struct SubscriptionsStartTrialBuilder {
     client: crate::Client,
     body: Option<crate::models::SubscriptionsStartTrialParams>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsStartTrialBuilder {
@@ -1609,13 +1764,23 @@ impl SubscriptionsStartTrialBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::SubscriptionStartTrialResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.start_trial",
         })?;
         let path = "/billing/subscriptions".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -1642,6 +1807,7 @@ pub struct SubscriptionsUpdatePaymentMethodBuilder {
     client: crate::Client,
     subscription_id: Option<String>,
     body: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl SubscriptionsUpdatePaymentMethodBuilder {
@@ -1657,24 +1823,35 @@ impl SubscriptionsUpdatePaymentMethodBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(
         self,
     ) -> crate::error::Result<crate::models::SubscriptionUpdatePaymentMethodResponse> {
         let client = self.client;
-        let subscription_id =
-            self.subscription_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "subscriptions.update_payment_method",
-                    param: "subscription_id",
-                })?;
+        let subscription_id = self
+            .subscription_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "subscriptions.update_payment_method",
+                param: "subscription_id",
+            })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "subscriptions.update_payment_method",
         })?;
         let path = build_path(
             "/subscriptions/{subscription_id}/update-payment-method",
             &[("subscription_id", subscription_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -1715,6 +1892,7 @@ impl InvoicesResource {
         InvoicesCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -1731,7 +1909,9 @@ impl InvoicesResource {
         InvoicesUpdateBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -1748,6 +1928,8 @@ impl InvoicesResource {
         InvoicesDeleteBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
+            idempotency_key: None,
         }
     }
 
@@ -1757,6 +1939,7 @@ impl InvoicesResource {
             client: self.client.clone(),
             invoice_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -1765,6 +1948,7 @@ impl InvoicesResource {
         InvoicesCreateHostedLinkBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -1773,6 +1957,7 @@ impl InvoicesResource {
         InvoicesDuplicateBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -1781,7 +1966,9 @@ impl InvoicesResource {
         InvoicesFinalizeBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -1798,6 +1985,8 @@ impl InvoicesResource {
         InvoicesMarkUncollectableBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
+            idempotency_key: None,
         }
     }
 
@@ -1807,6 +1996,7 @@ impl InvoicesResource {
             client: self.client.clone(),
             body: None,
             query: None,
+            idempotency_key: None,
         }
     }
 
@@ -1824,6 +2014,8 @@ impl InvoicesResource {
         InvoicesRetryBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
+            idempotency_key: None,
         }
     }
 
@@ -1832,6 +2024,8 @@ impl InvoicesResource {
         InvoicesSendBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
+            idempotency_key: None,
         }
     }
 
@@ -1840,7 +2034,9 @@ impl InvoicesResource {
         InvoicesUpdateDunningBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -1849,6 +2045,8 @@ impl InvoicesResource {
         InvoicesVoidBuilder {
             client: self.client.clone(),
             invoice_id: None,
+            if_match: None,
+            idempotency_key: None,
         }
     }
 }
@@ -1858,6 +2056,7 @@ impl InvoicesResource {
 pub struct InvoicesCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::InvoicesCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesCreateBuilder {
@@ -1867,13 +2066,23 @@ impl InvoicesCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "invoices.create",
         })?;
         let path = "/billing/invoices".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -1909,16 +2118,16 @@ impl InvoicesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.retrieve",
                 param: "invoice_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/billing/invoices/{invoice_id}",
             &[("invoice_id", invoice_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -1944,7 +2153,9 @@ impl std::future::IntoFuture for InvoicesRetrieveBuilder {
 pub struct InvoicesUpdateBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
     body: Option<crate::models::InvoicesUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesUpdateBuilder {
@@ -1954,19 +2165,42 @@ impl InvoicesUpdateBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
     #[must_use = "setters return an updated request builder"]
     pub fn body(mut self, body: crate::models::InvoicesUpdateParams) -> Self {
         self.body = Some(body);
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.update",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.update`"
+                        .to_string(),
+                )
             })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "invoices.update",
@@ -1974,8 +2208,14 @@ impl InvoicesUpdateBuilder {
         let path = build_path(
             "/billing/invoices/{invoice_id}",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::PATCH, &path)
+                .header("If-Match", if_match)
+                .json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -2014,22 +2254,19 @@ impl InvoicesListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::Invoice>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/billing/invoices".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::DefaultPageNumberPagination<crate::models::Invoice>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -2059,6 +2296,8 @@ impl std::future::IntoFuture for InvoicesListBuilder {
 pub struct InvoicesDeleteBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesDeleteBuilder {
@@ -2068,19 +2307,47 @@ impl InvoicesDeleteBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.delete",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.delete`"
+                        .to_string(),
+                )
             })?;
         let path = build_path(
             "/billing/invoices/{invoice_id}",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::DELETE, &path)
+                .header("If-Match", if_match),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -2102,6 +2369,7 @@ pub struct InvoicesAddNoteBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
     body: Option<crate::models::InvoicesAddNoteParams>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesAddNoteBuilder {
@@ -2117,22 +2385,32 @@ impl InvoicesAddNoteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.add_note",
                 param: "invoice_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "invoices.add_note",
         })?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/notes",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -2157,6 +2435,7 @@ impl std::future::IntoFuture for InvoicesAddNoteBuilder {
 pub struct InvoicesCreateHostedLinkBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesCreateHostedLinkBuilder {
@@ -2166,21 +2445,31 @@ impl InvoicesCreateHostedLinkBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(
         self,
     ) -> crate::error::Result<crate::models::InvoiceCreateHostedLinkResponse> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.create_hosted_link",
                 param: "invoice_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/hosted-link",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -2206,6 +2495,7 @@ impl std::future::IntoFuture for InvoicesCreateHostedLinkBuilder {
 pub struct InvoicesDuplicateBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesDuplicateBuilder {
@@ -2215,19 +2505,29 @@ impl InvoicesDuplicateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.duplicate",
                 param: "invoice_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/duplicate",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -2252,7 +2552,9 @@ impl std::future::IntoFuture for InvoicesDuplicateBuilder {
 pub struct InvoicesFinalizeBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
     body: Option<crate::models::InvoicesFinalizeParams>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesFinalizeBuilder {
@@ -2262,19 +2564,42 @@ impl InvoicesFinalizeBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
     #[must_use = "setters return an updated request builder"]
     pub fn body(mut self, body: crate::models::InvoicesFinalizeParams) -> Self {
         self.body = Some(body);
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.finalize",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.finalize`"
+                        .to_string(),
+                )
             })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "invoices.finalize",
@@ -2282,8 +2607,14 @@ impl InvoicesFinalizeBuilder {
         let path = build_path(
             "/billing/invoices/{invoice_id}/finalize",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .header("If-Match", if_match)
+                .json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -2319,16 +2650,16 @@ impl InvoicesListEventsBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::InvoiceListEventsResponse> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.list_events",
                 param: "invoice_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/events",
             &[("invoice_id", invoice_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -2355,6 +2686,8 @@ impl std::future::IntoFuture for InvoicesListEventsBuilder {
 pub struct InvoicesMarkUncollectableBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesMarkUncollectableBuilder {
@@ -2364,19 +2697,39 @@ impl InvoicesMarkUncollectableBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.mark_uncollectable",
                 param: "invoice_id",
-            })?;
+            },
+        )?;
+        let if_match = self.if_match.filter(|value| !value.is_empty()).ok_or_else(|| crate::error::Error::Config("missing required header `If-Match` for operation `invoices.mark_uncollectable`".to_string()))?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/mark-uncollectable",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .header("If-Match", if_match),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -2402,6 +2755,7 @@ pub struct InvoicesPreviewBuilder {
     client: crate::Client,
     body: Option<crate::models::InvoicesPreviewParams>,
     query: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesPreviewBuilder {
@@ -2417,17 +2771,27 @@ impl InvoicesPreviewBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "invoices.preview",
         })?;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/billing/invoices/preview".to_string();
-        let mut request = client.request(reqwest::Method::POST, &path).json(&body);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .query(&query)
+                .json(&body),
+            self.idempotency_key,
+        );
         client.handle_bytes(request).await
     }
 }
@@ -2466,21 +2830,18 @@ impl InvoicesPreviewExistingBuilder {
 
     pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.preview_existing",
                 param: "invoice_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/preview",
             &[("invoice_id", invoice_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_bytes(request).await
     }
 }
@@ -2501,6 +2862,8 @@ impl std::future::IntoFuture for InvoicesPreviewExistingBuilder {
 pub struct InvoicesRetryBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesRetryBuilder {
@@ -2510,19 +2873,46 @@ impl InvoicesRetryBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.retry",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.retry`".to_string(),
+                )
             })?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/retry",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .header("If-Match", if_match),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -2547,6 +2937,8 @@ impl std::future::IntoFuture for InvoicesRetryBuilder {
 pub struct InvoicesSendBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesSendBuilder {
@@ -2556,19 +2948,46 @@ impl InvoicesSendBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.send",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.send`".to_string(),
+                )
             })?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/send",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .header("If-Match", if_match),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -2593,7 +3012,9 @@ impl std::future::IntoFuture for InvoicesSendBuilder {
 pub struct InvoicesUpdateDunningBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
     body: Option<crate::models::InvoicesUpdateDunningParams>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesUpdateDunningBuilder {
@@ -2603,19 +3024,42 @@ impl InvoicesUpdateDunningBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
     #[must_use = "setters return an updated request builder"]
     pub fn body(mut self, body: crate::models::InvoicesUpdateDunningParams) -> Self {
         self.body = Some(body);
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.update_dunning",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.update_dunning`"
+                        .to_string(),
+                )
             })?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "invoices.update_dunning",
@@ -2623,8 +3067,14 @@ impl InvoicesUpdateDunningBuilder {
         let path = build_path(
             "/billing/invoices/{invoice_id}/dunning",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .header("If-Match", if_match)
+                .json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -2649,6 +3099,8 @@ impl std::future::IntoFuture for InvoicesUpdateDunningBuilder {
 pub struct InvoicesVoidBuilder {
     client: crate::Client,
     invoice_id: Option<String>,
+    if_match: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl InvoicesVoidBuilder {
@@ -2658,19 +3110,46 @@ impl InvoicesVoidBuilder {
         self
     }
 
+    /// The row_version of the invoice that the request changes.
+    #[must_use = "setters return an updated request builder"]
+    pub fn if_match(mut self, if_match: impl ToString) -> Self {
+        self.if_match = Some(if_match.to_string());
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Invoice> {
         let client = self.client;
-        let invoice_id = self
-            .invoice_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let invoice_id = self.invoice_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.void",
                 param: "invoice_id",
+            },
+        )?;
+        let if_match = self
+            .if_match
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                crate::error::Error::Config(
+                    "missing required header `If-Match` for operation `invoices.void`".to_string(),
+                )
             })?;
         let path = build_path(
             "/billing/invoices/{invoice_id}/void",
             &[("invoice_id", invoice_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client
+                .request(reqwest::Method::POST, &path)
+                .header("If-Match", if_match),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -2747,21 +3226,18 @@ impl InvoicesPaymentsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
-        let payment_id = self
-            .payment_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payment_id = self.payment_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.payments.retrieve",
                 param: "payment_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/invoices/payments/{payment_id}",
             &[("payment_id", payment_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_bytes(request).await
     }
 }
@@ -2800,21 +3276,18 @@ impl InvoicesPaymentsRetrievePayoutBuilder {
 
     pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
-        let payout_id = self
-            .payout_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payout_id = self.payout_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.payments.retrieve_payout",
                 param: "payout_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/invoices/payouts/{payout_id}",
             &[("payout_id", payout_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_bytes(request).await
     }
 }
@@ -2853,21 +3326,18 @@ impl InvoicesPaymentsRetrieveRefundBuilder {
 
     pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
-        let refund_id = self
-            .refund_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let refund_id = self.refund_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "invoices.payments.retrieve_refund",
                 param: "refund_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/invoices/refunds/{refund_id}",
             &[("refund_id", refund_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_bytes(request).await
     }
 }
@@ -2894,6 +3364,7 @@ impl LicensesResource {
         LicensesActivateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -2902,6 +3373,7 @@ impl LicensesResource {
         LicensesDeactivateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -2910,6 +3382,7 @@ impl LicensesResource {
         LicensesValidateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -2919,6 +3392,7 @@ impl LicensesResource {
 pub struct LicensesActivateBuilder {
     client: crate::Client,
     body: Option<crate::models::LicensesActivateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl LicensesActivateBuilder {
@@ -2928,13 +3402,23 @@ impl LicensesActivateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseActivateResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "licenses.activate",
         })?;
         let path = "/licenses/activate".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -2960,6 +3444,7 @@ impl std::future::IntoFuture for LicensesActivateBuilder {
 pub struct LicensesDeactivateBuilder {
     client: crate::Client,
     body: Option<crate::models::LicensesDeactivateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl LicensesDeactivateBuilder {
@@ -2969,13 +3454,23 @@ impl LicensesDeactivateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "licenses.deactivate",
         })?;
         let path = "/licenses/deactivate".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -2996,6 +3491,7 @@ impl std::future::IntoFuture for LicensesDeactivateBuilder {
 pub struct LicensesValidateBuilder {
     client: crate::Client,
     body: Option<crate::models::LicensesValidateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl LicensesValidateBuilder {
@@ -3005,13 +3501,23 @@ impl LicensesValidateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseValidateResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "licenses.validate",
         })?;
         let path = "/licenses/validate".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -3043,6 +3549,7 @@ impl LicenseKeysResource {
         LicenseKeysCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -3060,6 +3567,7 @@ impl LicenseKeysResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -3077,6 +3585,7 @@ impl LicenseKeysResource {
 pub struct LicenseKeysCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::LicenseKeysCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl LicenseKeysCreateBuilder {
@@ -3086,13 +3595,23 @@ impl LicenseKeysCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseKey> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "license_keys.create",
         })?;
         let path = "/license_keys".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -3128,11 +3647,13 @@ impl LicenseKeysRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseKey> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "license_keys.retrieve",
-            param: "id",
-        })?;
-        let path = build_path("/license_keys/{id}", &[("id", id.as_str())]);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "license_keys.retrieve",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/license_keys/{id}", &[("id", id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -3159,6 +3680,7 @@ pub struct LicenseKeysUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::LicenseKeysUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl LicenseKeysUpdateBuilder {
@@ -3174,17 +3696,29 @@ impl LicenseKeysUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseKey> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "license_keys.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "license_keys.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "license_keys.update",
         })?;
-        let path = build_path("/license_keys/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/license_keys/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -3223,18 +3757,15 @@ impl LicenseKeysListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::LicenseKey>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/license_keys".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::LicenseKey>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -3279,6 +3810,7 @@ impl LicenseKeyInstancesResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -3307,11 +3839,13 @@ impl LicenseKeyInstancesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseKeyInstance> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "license_key_instances.retrieve",
-            param: "id",
-        })?;
-        let path = build_path("/license_key_instances/{id}", &[("id", id.as_str())]);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "license_key_instances.retrieve",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/license_key_instances/{id}", &[("id", id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -3339,6 +3873,7 @@ pub struct LicenseKeyInstancesUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::LicenseKeyInstancesUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl LicenseKeyInstancesUpdateBuilder {
@@ -3354,17 +3889,29 @@ impl LicenseKeyInstancesUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LicenseKeyInstance> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "license_key_instances.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "license_key_instances.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "license_key_instances.update",
         })?;
-        let path = build_path("/license_key_instances/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/license_key_instances/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -3405,18 +3952,15 @@ impl LicenseKeyInstancesListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::LicenseKeyInstance>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/license_key_instances".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::LicenseKeyInstance>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -3476,6 +4020,7 @@ impl CustomersResource {
         CustomersCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -3493,6 +4038,7 @@ impl CustomersResource {
             client: self.client.clone(),
             customer_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -3510,6 +4056,7 @@ impl CustomersResource {
             client: self.client.clone(),
             customer_id: None,
             payment_method_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -3553,6 +4100,7 @@ impl CustomersResource {
 pub struct CustomersCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::CustomersCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CustomersCreateBuilder {
@@ -3562,13 +4110,23 @@ impl CustomersCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Customer> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "customers.create",
         })?;
         let path = "/customers".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -3604,16 +4162,16 @@ impl CustomersRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Customer> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.retrieve",
                 param: "customer_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/customers/{customer_id}",
             &[("customer_id", customer_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -3640,6 +4198,7 @@ pub struct CustomersUpdateBuilder {
     client: crate::Client,
     customer_id: Option<String>,
     body: Option<crate::models::CustomersUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CustomersUpdateBuilder {
@@ -3655,22 +4214,32 @@ impl CustomersUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Customer> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.update",
                 param: "customer_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "customers.update",
         })?;
         let path = build_path(
             "/customers/{customer_id}",
             &[("customer_id", customer_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -3709,22 +4278,19 @@ impl CustomersListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::Customer>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/customers".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::DefaultPageNumberPagination<crate::models::Customer>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -3755,6 +4321,7 @@ pub struct CustomersDeletePaymentMethodBuilder {
     client: crate::Client,
     customer_id: Option<String>,
     payment_method_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl CustomersDeletePaymentMethodBuilder {
@@ -3770,28 +4337,39 @@ impl CustomersDeletePaymentMethodBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.delete_payment_method",
                 param: "customer_id",
+            },
+        )?;
+        let payment_method_id = self
+            .payment_method_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "customers.delete_payment_method",
+                param: "payment_method_id",
             })?;
-        let payment_method_id =
-            self.payment_method_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "customers.delete_payment_method",
-                    param: "payment_method_id",
-                })?;
         let path = build_path(
             "/customers/{customer_id}/payment-methods/{payment_method_id}",
             &[
                 ("customer_id", customer_id.as_str()),
                 ("payment_method_id", payment_method_id.as_str()),
             ],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -3825,16 +4403,16 @@ impl CustomersListCreditEntitlementsBuilder {
         self,
     ) -> crate::error::Result<crate::models::CustomerListCreditEntitlementsResponse> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.list_credit_entitlements",
                 param: "customer_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/customers/{customer_id}/credit-entitlements",
             &[("customer_id", customer_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -3885,27 +4463,24 @@ impl CustomersListEntitlementGrantsBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>,
     > {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.list_entitlement_grants",
                 param: "customer_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/customers/{customer_id}/entitlement-grants",
             &[("customer_id", customer_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -3949,16 +4524,16 @@ impl CustomersListEntitlementsBuilder {
         self,
     ) -> crate::error::Result<crate::models::CustomerListEntitlementsResponse> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.list_entitlements",
                 param: "customer_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/customers/{customer_id}/entitlements",
             &[("customer_id", customer_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -4005,21 +4580,18 @@ impl CustomersRetrievePaymentMethodsBuilder {
         self,
     ) -> crate::error::Result<crate::models::CustomerRetrievePaymentMethodsResponse> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.retrieve_payment_methods",
                 param: "customer_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/customers/{customer_id}/payment-methods",
             &[("customer_id", customer_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -4054,6 +4626,7 @@ impl CustomersCustomerPortalResource {
             client: self.client.clone(),
             customer_id: None,
             query: None,
+            idempotency_key: None,
         }
     }
 }
@@ -4064,6 +4637,7 @@ pub struct CustomersCustomerPortalCreateBuilder {
     client: crate::Client,
     customer_id: Option<String>,
     query: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl CustomersCustomerPortalCreateBuilder {
@@ -4079,23 +4653,30 @@ impl CustomersCustomerPortalCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CustomerPortalSession> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.customer_portal.create",
                 param: "customer_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/customers/{customer_id}/customer-portal/session",
             &[("customer_id", customer_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).query(&query),
+            self.idempotency_key,
         );
-        let mut request = client.request(reqwest::Method::POST, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
         client.handle_response(request).await
     }
 }
@@ -4154,16 +4735,16 @@ impl CustomersWalletsListBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::WalletListResponse> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.wallets.list",
                 param: "customer_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/customers/{customer_id}/wallets",
             &[("customer_id", customer_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -4197,6 +4778,7 @@ impl CustomersWalletsLedgerEntriesResource {
             client: self.client.clone(),
             customer_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -4216,6 +4798,7 @@ pub struct CustomersWalletsLedgerEntriesCreateBuilder {
     client: crate::Client,
     customer_id: Option<String>,
     body: Option<crate::models::CustomersWalletsLedgerEntriesCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CustomersWalletsLedgerEntriesCreateBuilder {
@@ -4231,22 +4814,32 @@ impl CustomersWalletsLedgerEntriesCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CustomerWallet> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.wallets.ledger_entries.create",
                 param: "customer_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "customers.wallets.ledger_entries.create",
         })?;
         let path = build_path(
             "/customers/{customer_id}/wallets/ledger-entries",
             &[("customer_id", customer_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -4293,27 +4886,24 @@ impl CustomersWalletsLedgerEntriesListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::CustomerWalletTransaction>,
     > {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.wallets.ledger_entries.list",
                 param: "customer_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/customers/{customer_id}/wallets/ledger-entries",
             &[("customer_id", customer_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::CustomerWalletTransaction>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -4392,27 +4982,24 @@ impl CustomersEmailsListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::EmailLogItem>>
     {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.emails.list",
                 param: "customer_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/customers/{customer_id}/emails",
             &[("customer_id", customer_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::EmailLogItem>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -4461,25 +5048,25 @@ impl CustomersEmailsRetrieveBodyBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::EmailBody> {
         let client = self.client;
-        let customer_id = self
-            .customer_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.emails.retrieve_body",
                 param: "customer_id",
-            })?;
-        let email_log_id = self
-            .email_log_id
-            .ok_or(crate::error::Error::MissingPathParam {
+            },
+        )?;
+        let email_log_id = self.email_log_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "customers.emails.retrieve_body",
                 param: "email_log_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/customers/{customer_id}/emails/{email_log_id}/body",
             &[
                 ("customer_id", customer_id.as_str()),
                 ("email_log_id", email_log_id.as_str()),
             ],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -4532,6 +5119,7 @@ impl BlocklistCustomersResource {
         BlocklistCustomersCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -4556,6 +5144,7 @@ impl BlocklistCustomersResource {
         BlocklistCustomersDeleteBuilder {
             client: self.client.clone(),
             entry_id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -4565,6 +5154,7 @@ impl BlocklistCustomersResource {
 pub struct BlocklistCustomersCreateBuilder {
     client: crate::Client,
     body: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl BlocklistCustomersCreateBuilder {
@@ -4574,13 +5164,23 @@ impl BlocklistCustomersCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::BlockedCustomer> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "blocklist.customers.create",
         })?;
         let path = "/blocklist/customers".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -4616,14 +5216,16 @@ impl BlocklistCustomersRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::BlockedCustomer> {
         let client = self.client;
-        let entry_id = self.entry_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "blocklist.customers.retrieve",
-            param: "entry_id",
-        })?;
+        let entry_id = self.entry_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "blocklist.customers.retrieve",
+                param: "entry_id",
+            },
+        )?;
         let path = build_path(
             "/blocklist/customers/{entry_id}",
             &[("entry_id", entry_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -4664,18 +5266,15 @@ impl BlocklistCustomersListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::BlockedCustomer>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/blocklist/customers".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::BlockedCustomer>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -4706,6 +5305,7 @@ impl std::future::IntoFuture for BlocklistCustomersListBuilder {
 pub struct BlocklistCustomersDeleteBuilder {
     client: crate::Client,
     entry_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl BlocklistCustomersDeleteBuilder {
@@ -4715,17 +5315,29 @@ impl BlocklistCustomersDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let entry_id = self.entry_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "blocklist.customers.delete",
-            param: "entry_id",
-        })?;
+        let entry_id = self.entry_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "blocklist.customers.delete",
+                param: "entry_id",
+            },
+        )?;
         let path = build_path(
             "/blocklist/customers/{entry_id}",
             &[("entry_id", entry_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -4753,6 +5365,7 @@ impl BlocklistCustomersNotesResource {
             client: self.client.clone(),
             entry_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -4763,6 +5376,7 @@ impl BlocklistCustomersNotesResource {
             entry_id: None,
             note_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -4773,6 +5387,7 @@ pub struct BlocklistCustomersNotesCreateBuilder {
     client: crate::Client,
     entry_id: Option<String>,
     body: Option<crate::models::InvoicesAddNoteParams>,
+    idempotency_key: Option<String>,
 }
 
 impl BlocklistCustomersNotesCreateBuilder {
@@ -4788,20 +5403,32 @@ impl BlocklistCustomersNotesCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::BlockedCustomerNote> {
         let client = self.client;
-        let entry_id = self.entry_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "blocklist.customers.notes.create",
-            param: "entry_id",
-        })?;
+        let entry_id = self.entry_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "blocklist.customers.notes.create",
+                param: "entry_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "blocklist.customers.notes.create",
         })?;
         let path = build_path(
             "/blocklist/customers/{entry_id}/notes",
             &[("entry_id", entry_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -4829,6 +5456,7 @@ pub struct BlocklistCustomersNotesUpdateBuilder {
     entry_id: Option<String>,
     note_id: Option<String>,
     body: Option<crate::models::InvoicesAddNoteParams>,
+    idempotency_key: Option<String>,
 }
 
 impl BlocklistCustomersNotesUpdateBuilder {
@@ -4850,16 +5478,27 @@ impl BlocklistCustomersNotesUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::BlockedCustomerNote> {
         let client = self.client;
-        let entry_id = self.entry_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "blocklist.customers.notes.update",
-            param: "entry_id",
-        })?;
-        let note_id = self.note_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "blocklist.customers.notes.update",
-            param: "note_id",
-        })?;
+        let entry_id = self.entry_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "blocklist.customers.notes.update",
+                param: "entry_id",
+            },
+        )?;
+        let note_id = self.note_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "blocklist.customers.notes.update",
+                param: "note_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "blocklist.customers.notes.update",
         })?;
@@ -4869,8 +5508,11 @@ impl BlocklistCustomersNotesUpdateBuilder {
                 ("entry_id", entry_id.as_str()),
                 ("note_id", note_id.as_str()),
             ],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -4902,6 +5544,7 @@ impl RefundsResource {
         RefundsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -4927,6 +5570,7 @@ impl RefundsResource {
 pub struct RefundsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::RefundsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl RefundsCreateBuilder {
@@ -4936,13 +5580,23 @@ impl RefundsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Refund> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "refunds.create",
         })?;
         let path = "/refunds".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -4978,13 +5632,13 @@ impl RefundsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Refund> {
         let client = self.client;
-        let refund_id = self
-            .refund_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let refund_id = self.refund_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "refunds.retrieve",
                 param: "refund_id",
-            })?;
-        let path = build_path("/refunds/{refund_id}", &[("refund_id", refund_id.as_str())]);
+            },
+        )?;
+        let path = build_path("/refunds/{refund_id}", &[("refund_id", refund_id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -5025,18 +5679,15 @@ impl RefundsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::RefundListItem>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/refunds".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::RefundListItem>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -5103,6 +5754,7 @@ impl DisputesResource {
         DisputesAcceptBuilder {
             client: self.client.clone(),
             dispute_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -5112,6 +5764,7 @@ impl DisputesResource {
             client: self.client.clone(),
             dispute_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -5132,16 +5785,16 @@ impl DisputesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
         let client = self.client;
-        let dispute_id = self
-            .dispute_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let dispute_id = self.dispute_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.retrieve",
                 param: "dispute_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/disputes/{dispute_id}",
             &[("dispute_id", dispute_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -5182,18 +5835,15 @@ impl DisputesListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::DisputeListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/disputes".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::DisputeListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -5226,6 +5876,7 @@ impl std::future::IntoFuture for DisputesListBuilder {
 pub struct DisputesAcceptBuilder {
     client: crate::Client,
     dispute_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl DisputesAcceptBuilder {
@@ -5235,19 +5886,29 @@ impl DisputesAcceptBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
         let client = self.client;
-        let dispute_id = self
-            .dispute_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let dispute_id = self.dispute_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.accept",
                 param: "dispute_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/disputes/{dispute_id}/accept",
             &[("dispute_id", dispute_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -5273,6 +5934,7 @@ pub struct DisputesChallengeBuilder {
     client: crate::Client,
     dispute_id: Option<String>,
     body: Option<crate::models::DisputesChallengeParams>,
+    idempotency_key: Option<String>,
 }
 
 impl DisputesChallengeBuilder {
@@ -5288,22 +5950,32 @@ impl DisputesChallengeBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::GetDispute> {
         let client = self.client;
-        let dispute_id = self
-            .dispute_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let dispute_id = self.dispute_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.challenge",
                 param: "dispute_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "disputes.challenge",
         })?;
         let path = build_path(
             "/disputes/{dispute_id}/challenge",
             &[("dispute_id", dispute_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -5371,25 +6043,25 @@ impl DisputesEvidencesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::DisputeEvidence> {
         let client = self.client;
-        let dispute_id = self
-            .dispute_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let dispute_id = self.dispute_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.evidences.retrieve",
                 param: "dispute_id",
-            })?;
-        let evidence_id = self
-            .evidence_id
-            .ok_or(crate::error::Error::MissingPathParam {
+            },
+        )?;
+        let evidence_id = self.evidence_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.evidences.retrieve",
                 param: "evidence_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/disputes/{dispute_id}/evidences/{evidence_id}",
             &[
                 ("dispute_id", dispute_id.as_str()),
                 ("evidence_id", evidence_id.as_str()),
             ],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -5437,27 +6109,24 @@ impl DisputesEvidencesListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>,
     > {
         let client = self.client;
-        let dispute_id = self
-            .dispute_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let dispute_id = self.dispute_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.evidences.list",
                 param: "dispute_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/disputes/{dispute_id}/evidences",
             &[("dispute_id", dispute_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::DisputeEvidence>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -5494,6 +6163,7 @@ impl DisputesEvidenceFilesResource {
         DisputesEvidenceFilesCreateBuilder {
             client: self.client.clone(),
             dispute_id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -5503,6 +6173,7 @@ impl DisputesEvidenceFilesResource {
 pub struct DisputesEvidenceFilesCreateBuilder {
     client: crate::Client,
     dispute_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl DisputesEvidenceFilesCreateBuilder {
@@ -5512,19 +6183,29 @@ impl DisputesEvidenceFilesCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::EvidenceFileUpload> {
         let client = self.client;
-        let dispute_id = self
-            .dispute_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let dispute_id = self.dispute_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "disputes.evidence_files.create",
                 param: "dispute_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/disputes/{dispute_id}/evidence-files",
             &[("dispute_id", dispute_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -5587,18 +6268,15 @@ impl PayoutsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::PayoutListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/payouts".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::PayoutListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -5664,16 +6342,16 @@ impl PayoutsBreakupRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::BreakupRetrieveResponse> {
         let client = self.client;
-        let payout_id = self
-            .payout_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payout_id = self.payout_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payouts.breakup.retrieve",
                 param: "payout_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payouts/{payout_id}/breakup",
             &[("payout_id", payout_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -5754,27 +6432,24 @@ impl PayoutsBreakupDetailsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::DetailListResponse>,
     > {
         let client = self.client;
-        let payout_id = self
-            .payout_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payout_id = self.payout_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payouts.breakup.details.list",
                 param: "payout_id",
-            })?;
-        let query = self.query;
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/payouts/{payout_id}/breakup/details",
             &[("payout_id", payout_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::DetailListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -5818,16 +6493,16 @@ impl PayoutsBreakupDetailsDownloadCsvBuilder {
 
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let payout_id = self
-            .payout_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payout_id = self.payout_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payouts.breakup.details.download_csv",
                 param: "payout_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payouts/{payout_id}/breakup/details/csv",
             &[("payout_id", payout_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_empty(request).await
     }
@@ -5860,16 +6535,16 @@ impl PayoutsBreakupDetailsDownloadXlsxBuilder {
 
     pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
-        let payout_id = self
-            .payout_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let payout_id = self.payout_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "payouts.breakup.details.download_xlsx",
                 param: "payout_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/payouts/{payout_id}/breakup/details/xlsx",
             &[("payout_id", payout_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_bytes(request).await
     }
@@ -5925,6 +6600,7 @@ impl ProductsResource {
         ProductsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -5943,6 +6619,7 @@ impl ProductsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -5959,6 +6636,7 @@ impl ProductsResource {
         ProductsArchiveBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -5967,6 +6645,7 @@ impl ProductsResource {
         ProductsUnarchiveBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -5976,6 +6655,7 @@ impl ProductsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -5985,6 +6665,7 @@ impl ProductsResource {
 pub struct ProductsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::ProductsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsCreateBuilder {
@@ -5994,13 +6675,23 @@ impl ProductsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Product> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.create",
         })?;
         let path = "/products".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -6043,16 +6734,15 @@ impl ProductsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Product> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.retrieve",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/products/{id}", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.retrieve",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/products/{id}", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -6078,6 +6768,7 @@ pub struct ProductsUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::ProductsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsUpdateBuilder {
@@ -6093,17 +6784,29 @@ impl ProductsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.update",
         })?;
-        let path = build_path("/products/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/products/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -6139,18 +6842,15 @@ impl ProductsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::ProductListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/products".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::ProductListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -6183,6 +6883,7 @@ impl std::future::IntoFuture for ProductsListBuilder {
 pub struct ProductsArchiveBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsArchiveBuilder {
@@ -6192,14 +6893,26 @@ impl ProductsArchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.archive",
-            param: "id",
-        })?;
-        let path = build_path("/products/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::DELETE, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.archive",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/products/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -6220,6 +6933,7 @@ impl std::future::IntoFuture for ProductsArchiveBuilder {
 pub struct ProductsUnarchiveBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsUnarchiveBuilder {
@@ -6229,14 +6943,26 @@ impl ProductsUnarchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.unarchive",
-            param: "id",
-        })?;
-        let path = build_path("/products/{id}/unarchive", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.unarchive",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/products/{id}/unarchive", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -6258,6 +6984,7 @@ pub struct ProductsUpdateFilesBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::ProductsUpdateFilesParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsUpdateFilesBuilder {
@@ -6273,17 +7000,29 @@ impl ProductsUpdateFilesBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ProductUpdateFilesResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.update_files",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.update_files",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.update_files",
         })?;
-        let path = build_path("/products/{id}/files", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
+        let path = build_path("/products/{id}/files", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -6317,6 +7056,7 @@ impl ProductsTranslationsResource {
             id: None,
             locale: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -6335,6 +7075,7 @@ impl ProductsTranslationsResource {
             client: self.client.clone(),
             id: None,
             locale: None,
+            idempotency_key: None,
         }
     }
 }
@@ -6346,6 +7087,7 @@ pub struct ProductsTranslationsUpdateBuilder {
     id: Option<String>,
     locale: Option<String>,
     body: Option<crate::models::ProductsTranslationsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsTranslationsUpdateBuilder {
@@ -6367,24 +7109,38 @@ impl ProductsTranslationsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ProductTranslation> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.translations.update",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.translations.update",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.translations.update",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.translations.update",
+                param: "locale",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.translations.update",
         })?;
         let path = build_path(
             "/products/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -6430,16 +7186,15 @@ impl ProductsTranslationsListBuilder {
         self,
     ) -> crate::error::Result<crate::models::ProductTranslationsListResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.translations.list",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/products/{id}/translations", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.translations.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/products/{id}/translations", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -6466,6 +7221,7 @@ pub struct ProductsTranslationsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     locale: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsTranslationsDeleteBuilder {
@@ -6481,21 +7237,35 @@ impl ProductsTranslationsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.translations.delete",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.translations.delete",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.translations.delete",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.translations.delete",
+                param: "locale",
+            },
+        )?;
         let path = build_path(
             "/products/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -6523,6 +7293,7 @@ impl ProductsImagesResource {
             client: self.client.clone(),
             id: None,
             query: None,
+            idempotency_key: None,
         }
     }
 }
@@ -6533,6 +7304,7 @@ pub struct ProductsImagesUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     query: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsImagesUpdateBuilder {
@@ -6548,18 +7320,27 @@ impl ProductsImagesUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ImageUpdateResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.images.update",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/products/{id}/images", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::PUT, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.images.update",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/products/{id}/images", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).query(&query),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -6592,6 +7373,7 @@ impl ProductsShortLinksResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -6610,6 +7392,7 @@ pub struct ProductsShortLinksCreateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::ProductsShortLinksCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsShortLinksCreateBuilder {
@@ -6625,17 +7408,29 @@ impl ProductsShortLinksCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ShortLinkCreateResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.short_links.create",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.short_links.create",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.short_links.create",
         })?;
-        let path = build_path("/products/{id}/short_links", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let path = build_path("/products/{id}/short_links", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -6676,18 +7471,15 @@ impl ProductsShortLinksListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::ShortLinkListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/products/short_links".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::ShortLinkListResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -6727,6 +7519,7 @@ impl ProductsLocalizedPricesResource {
             client: self.client.clone(),
             product_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -6746,6 +7539,7 @@ impl ProductsLocalizedPricesResource {
             product_id: None,
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -6763,6 +7557,7 @@ impl ProductsLocalizedPricesResource {
             client: self.client.clone(),
             product_id: None,
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -6773,6 +7568,7 @@ pub struct ProductsLocalizedPricesCreateBuilder {
     client: crate::Client,
     product_id: Option<String>,
     body: Option<crate::models::ProductsLocalizedPricesCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsLocalizedPricesCreateBuilder {
@@ -6788,22 +7584,32 @@ impl ProductsLocalizedPricesCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LocalizedPrice> {
         let client = self.client;
-        let product_id = self
-            .product_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let product_id = self.product_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "products.localized_prices.create",
                 param: "product_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.localized_prices.create",
         })?;
         let path = build_path(
             "/products/{product_id}/localized-prices",
             &[("product_id", product_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -6846,20 +7652,22 @@ impl ProductsLocalizedPricesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::LocalizedPrice> {
         let client = self.client;
-        let product_id = self
-            .product_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let product_id = self.product_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "products.localized_prices.retrieve",
                 param: "product_id",
-            })?;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.localized_prices.retrieve",
-            param: "id",
-        })?;
+            },
+        )?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.localized_prices.retrieve",
+                param: "id",
+            },
+        )?;
         let path = build_path(
             "/products/{product_id}/localized-prices/{id}",
             &[("product_id", product_id.as_str()), ("id", id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -6887,6 +7695,7 @@ pub struct ProductsLocalizedPricesUpdateBuilder {
     product_id: Option<String>,
     id: Option<String>,
     body: Option<crate::models::ProductsLocalizedPricesUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsLocalizedPricesUpdateBuilder {
@@ -6908,26 +7717,38 @@ impl ProductsLocalizedPricesUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::LocalizedPrice> {
         let client = self.client;
-        let product_id = self
-            .product_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let product_id = self.product_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "products.localized_prices.update",
                 param: "product_id",
-            })?;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.localized_prices.update",
-            param: "id",
-        })?;
+            },
+        )?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.localized_prices.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "products.localized_prices.update",
         })?;
         let path = build_path(
             "/products/{product_id}/localized-prices/{id}",
             &[("product_id", product_id.as_str()), ("id", id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -6963,16 +7784,16 @@ impl ProductsLocalizedPricesListBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::ListLocalizedPricesResponse> {
         let client = self.client;
-        let product_id = self
-            .product_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let product_id = self.product_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "products.localized_prices.list",
                 param: "product_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/products/{product_id}/localized-prices",
             &[("product_id", product_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -7000,6 +7821,7 @@ pub struct ProductsLocalizedPricesArchiveBuilder {
     client: crate::Client,
     product_id: Option<String>,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductsLocalizedPricesArchiveBuilder {
@@ -7015,23 +7837,35 @@ impl ProductsLocalizedPricesArchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let product_id = self
-            .product_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let product_id = self.product_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "products.localized_prices.archive",
                 param: "product_id",
-            })?;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "products.localized_prices.archive",
-            param: "id",
-        })?;
+            },
+        )?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "products.localized_prices.archive",
+                param: "id",
+            },
+        )?;
         let path = build_path(
             "/products/{product_id}/localized-prices/{id}",
             &[("product_id", product_id.as_str()), ("id", id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -7145,6 +7979,7 @@ impl DiscountsResource {
         DiscountsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -7162,6 +7997,7 @@ impl DiscountsResource {
             client: self.client.clone(),
             discount_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -7178,6 +8014,7 @@ impl DiscountsResource {
         DiscountsDeleteBuilder {
             client: self.client.clone(),
             discount_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -7203,6 +8040,7 @@ impl DiscountsResource {
 pub struct DiscountsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::DiscountsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl DiscountsCreateBuilder {
@@ -7212,13 +8050,23 @@ impl DiscountsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Discount> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "discounts.create",
         })?;
         let path = "/discounts".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -7254,16 +8102,16 @@ impl DiscountsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Discount> {
         let client = self.client;
-        let discount_id = self
-            .discount_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "discounts.retrieve",
                 param: "discount_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/discounts/{discount_id}",
             &[("discount_id", discount_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -7290,6 +8138,7 @@ pub struct DiscountsUpdateBuilder {
     client: crate::Client,
     discount_id: Option<String>,
     body: Option<crate::models::DiscountsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl DiscountsUpdateBuilder {
@@ -7305,22 +8154,32 @@ impl DiscountsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Discount> {
         let client = self.client;
-        let discount_id = self
-            .discount_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "discounts.update",
                 param: "discount_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "discounts.update",
         })?;
         let path = build_path(
             "/discounts/{discount_id}",
             &[("discount_id", discount_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -7359,22 +8218,19 @@ impl DiscountsListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::Discount>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/discounts".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::DefaultPageNumberPagination<crate::models::Discount>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -7404,6 +8260,7 @@ impl std::future::IntoFuture for DiscountsListBuilder {
 pub struct DiscountsDeleteBuilder {
     client: crate::Client,
     discount_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl DiscountsDeleteBuilder {
@@ -7413,19 +8270,29 @@ impl DiscountsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let discount_id = self
-            .discount_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "discounts.delete",
                 param: "discount_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/discounts/{discount_id}",
             &[("discount_id", discount_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -7457,11 +8324,13 @@ impl DiscountsRetrieveByCodeBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Discount> {
         let client = self.client;
-        let code = self.code.ok_or(crate::error::Error::MissingPathParam {
-            operation: "discounts.retrieve_by_code",
-            param: "code",
-        })?;
-        let path = build_path("/discounts/code/{code}", &[("code", code.as_str())]);
+        let code = self.code.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "discounts.retrieve_by_code",
+                param: "code",
+            },
+        )?;
+        let path = build_path("/discounts/code/{code}", &[("code", code.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -7500,16 +8369,16 @@ impl DiscountsRetrieveReservationsBuilder {
         self,
     ) -> crate::error::Result<crate::models::DiscountRetrieveReservationsResponse> {
         let client = self.client;
-        let discount_id = self
-            .discount_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "discounts.retrieve_reservations",
                 param: "discount_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/discounts/{discount_id}/reservations",
             &[("discount_id", discount_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -7551,6 +8420,7 @@ impl AddonsResource {
         AddonsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -7569,6 +8439,7 @@ impl AddonsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -7585,6 +8456,7 @@ impl AddonsResource {
         AddonsDeleteBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -7593,6 +8465,7 @@ impl AddonsResource {
         AddonsUnarchiveBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -7601,6 +8474,7 @@ impl AddonsResource {
         AddonsUpdateImagesBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -7610,6 +8484,7 @@ impl AddonsResource {
 pub struct AddonsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::AddonsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsCreateBuilder {
@@ -7619,13 +8494,23 @@ impl AddonsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::AddonResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "addons.create",
         })?;
         let path = "/addons".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -7668,16 +8553,15 @@ impl AddonsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::AddonResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.retrieve",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/addons/{id}", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.retrieve",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/addons/{id}", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -7703,6 +8587,7 @@ pub struct AddonsUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::AddonsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsUpdateBuilder {
@@ -7718,17 +8603,29 @@ impl AddonsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::AddonResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "addons.update",
         })?;
-        let path = build_path("/addons/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/addons/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -7768,18 +8665,15 @@ impl AddonsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::AddonResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/addons".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::AddonResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -7810,6 +8704,7 @@ impl std::future::IntoFuture for AddonsListBuilder {
 pub struct AddonsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsDeleteBuilder {
@@ -7819,14 +8714,26 @@ impl AddonsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.delete",
-            param: "id",
-        })?;
-        let path = build_path("/addons/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::DELETE, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.delete",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/addons/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -7847,6 +8754,7 @@ impl std::future::IntoFuture for AddonsDeleteBuilder {
 pub struct AddonsUnarchiveBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsUnarchiveBuilder {
@@ -7856,14 +8764,26 @@ impl AddonsUnarchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.unarchive",
-            param: "id",
-        })?;
-        let path = build_path("/addons/{id}/unarchive", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.unarchive",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/addons/{id}/unarchive", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -7884,6 +8804,7 @@ impl std::future::IntoFuture for AddonsUnarchiveBuilder {
 pub struct AddonsUpdateImagesBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsUpdateImagesBuilder {
@@ -7893,14 +8814,26 @@ impl AddonsUpdateImagesBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::AddonUpdateImagesResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.update_images",
-            param: "id",
-        })?;
-        let path = build_path("/addons/{id}/images", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PUT, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.update_images",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/addons/{id}/images", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -7934,6 +8867,7 @@ impl AddonsTranslationsResource {
             id: None,
             locale: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -7952,6 +8886,7 @@ impl AddonsTranslationsResource {
             client: self.client.clone(),
             id: None,
             locale: None,
+            idempotency_key: None,
         }
     }
 }
@@ -7963,6 +8898,7 @@ pub struct AddonsTranslationsUpdateBuilder {
     id: Option<String>,
     locale: Option<String>,
     body: Option<crate::models::AddonsTranslationsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsTranslationsUpdateBuilder {
@@ -7984,24 +8920,38 @@ impl AddonsTranslationsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Translation> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.translations.update",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.translations.update",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.translations.update",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.translations.update",
+                param: "locale",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "addons.translations.update",
         })?;
         let path = build_path(
             "/addons/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -8044,16 +8994,15 @@ impl AddonsTranslationsListBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::TranslationsListResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.translations.list",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/addons/{id}/translations", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.translations.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/addons/{id}/translations", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -8080,6 +9029,7 @@ pub struct AddonsTranslationsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     locale: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl AddonsTranslationsDeleteBuilder {
@@ -8095,21 +9045,35 @@ impl AddonsTranslationsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.translations.delete",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "addons.translations.delete",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.translations.delete",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "addons.translations.delete",
+                param: "locale",
+            },
+        )?;
         let path = build_path(
             "/addons/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -8143,6 +9107,7 @@ impl BrandsResource {
         BrandsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -8160,6 +9125,7 @@ impl BrandsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -8177,6 +9143,7 @@ impl BrandsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -8185,6 +9152,7 @@ impl BrandsResource {
         BrandsUpdateImagesBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -8194,6 +9162,7 @@ impl BrandsResource {
 pub struct BrandsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::BrandsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl BrandsCreateBuilder {
@@ -8203,13 +9172,23 @@ impl BrandsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Brand> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "brands.create",
         })?;
         let path = "/brands".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -8245,11 +9224,13 @@ impl BrandsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Brand> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "brands.retrieve",
-            param: "id",
-        })?;
-        let path = build_path("/brands/{id}", &[("id", id.as_str())]);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "brands.retrieve",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/brands/{id}", &[("id", id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -8276,6 +9257,7 @@ pub struct BrandsUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::BrandsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl BrandsUpdateBuilder {
@@ -8291,17 +9273,29 @@ impl BrandsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Brand> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "brands.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "brands.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "brands.update",
         })?;
-        let path = build_path("/brands/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/brands/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -8337,12 +9331,9 @@ impl BrandsListBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::BrandListResponse> {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/brands".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -8368,6 +9359,7 @@ pub struct BrandsArchiveBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::BrandsArchiveParams>,
+    idempotency_key: Option<String>,
 }
 
 impl BrandsArchiveBuilder {
@@ -8383,17 +9375,29 @@ impl BrandsArchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::BrandArchiveResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "brands.archive",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "brands.archive",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "brands.archive",
         })?;
-        let path = build_path("/brands/{id}/archive", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let path = build_path("/brands/{id}/archive", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -8419,6 +9423,7 @@ impl std::future::IntoFuture for BrandsArchiveBuilder {
 pub struct BrandsUpdateImagesBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl BrandsUpdateImagesBuilder {
@@ -8428,14 +9433,26 @@ impl BrandsUpdateImagesBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::BrandUpdateImagesResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "brands.update_images",
-            param: "id",
-        })?;
-        let path = build_path("/brands/{id}/images", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PUT, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "brands.update_images",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/brands/{id}/images", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -8476,6 +9493,7 @@ impl BrandsPoliciesResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -8496,11 +9514,13 @@ impl BrandsPoliciesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::BrandPolicies> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "brands.policies.retrieve",
-            param: "id",
-        })?;
-        let path = build_path("/brands/{id}/policies", &[("id", id.as_str())]);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "brands.policies.retrieve",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/brands/{id}/policies", &[("id", id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -8527,6 +9547,7 @@ pub struct BrandsPoliciesUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::BrandsPoliciesUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl BrandsPoliciesUpdateBuilder {
@@ -8542,17 +9563,29 @@ impl BrandsPoliciesUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::BrandPolicies> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "brands.policies.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "brands.policies.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "brands.policies.update",
         })?;
-        let path = build_path("/brands/{id}/policies", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
+        let path = build_path("/brands/{id}/policies", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -8590,6 +9623,7 @@ impl WebhooksResource {
         WebhooksCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -8607,6 +9641,7 @@ impl WebhooksResource {
             client: self.client.clone(),
             webhook_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -8623,6 +9658,7 @@ impl WebhooksResource {
         WebhooksDeleteBuilder {
             client: self.client.clone(),
             webhook_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -8640,6 +9676,7 @@ impl WebhooksResource {
 pub struct WebhooksCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::WebhooksCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl WebhooksCreateBuilder {
@@ -8649,13 +9686,23 @@ impl WebhooksCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::WebhookDetails> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "webhooks.create",
         })?;
         let path = "/webhooks".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -8691,16 +9738,16 @@ impl WebhooksRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::WebhookDetails> {
         let client = self.client;
-        let webhook_id = self
-            .webhook_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let webhook_id = self.webhook_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "webhooks.retrieve",
                 param: "webhook_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/webhooks/{webhook_id}",
             &[("webhook_id", webhook_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -8727,6 +9774,7 @@ pub struct WebhooksUpdateBuilder {
     client: crate::Client,
     webhook_id: Option<String>,
     body: Option<crate::models::WebhooksUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl WebhooksUpdateBuilder {
@@ -8742,22 +9790,32 @@ impl WebhooksUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::WebhookDetails> {
         let client = self.client;
-        let webhook_id = self
-            .webhook_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let webhook_id = self.webhook_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "webhooks.update",
                 param: "webhook_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "webhooks.update",
         })?;
         let path = build_path(
             "/webhooks/{webhook_id}",
             &[("webhook_id", webhook_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -8796,22 +9854,19 @@ impl WebhooksListBuilder {
     ) -> crate::error::Result<crate::models::CursorPagePagination<crate::models::WebhookDetails>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/webhooks".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::CursorPagePagination<crate::models::WebhookDetails>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -8841,6 +9896,7 @@ impl std::future::IntoFuture for WebhooksListBuilder {
 pub struct WebhooksDeleteBuilder {
     client: crate::Client,
     webhook_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl WebhooksDeleteBuilder {
@@ -8850,19 +9906,29 @@ impl WebhooksDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let webhook_id = self
-            .webhook_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let webhook_id = self.webhook_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "webhooks.delete",
                 param: "webhook_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/webhooks/{webhook_id}",
             &[("webhook_id", webhook_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -8894,16 +9960,16 @@ impl WebhooksRetrieveSecretBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::WebhookRetrieveSecretResponse> {
         let client = self.client;
-        let webhook_id = self
-            .webhook_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let webhook_id = self.webhook_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "webhooks.retrieve_secret",
                 param: "webhook_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/webhooks/{webhook_id}/secret",
             &[("webhook_id", webhook_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -8945,6 +10011,7 @@ impl WebhooksHeadersResource {
             client: self.client.clone(),
             webhook_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -8965,16 +10032,16 @@ impl WebhooksHeadersRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::HeaderRetrieveResponse> {
         let client = self.client;
-        let webhook_id = self
-            .webhook_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let webhook_id = self.webhook_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "webhooks.headers.retrieve",
                 param: "webhook_id",
-            })?;
+            },
+        )?;
         let path = build_path(
             "/webhooks/{webhook_id}/headers",
             &[("webhook_id", webhook_id.as_str())],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -9002,6 +10069,7 @@ pub struct WebhooksHeadersUpdateBuilder {
     client: crate::Client,
     webhook_id: Option<String>,
     body: Option<crate::models::WebhooksHeadersUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl WebhooksHeadersUpdateBuilder {
@@ -9017,22 +10085,32 @@ impl WebhooksHeadersUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let webhook_id = self
-            .webhook_id
-            .ok_or(crate::error::Error::MissingPathParam {
+        let webhook_id = self.webhook_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
                 operation: "webhooks.headers.update",
                 param: "webhook_id",
-            })?;
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "webhooks.headers.update",
         })?;
         let path = build_path(
             "/webhooks/{webhook_id}/headers",
             &[("webhook_id", webhook_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_empty(request).await
     }
 }
@@ -9082,6 +10160,7 @@ impl UsageEventsResource {
         UsageEventsIngestBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -9102,11 +10181,13 @@ impl UsageEventsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Event> {
         let client = self.client;
-        let event_id = self.event_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "usage_events.retrieve",
-            param: "event_id",
-        })?;
-        let path = build_path("/events/{event_id}", &[("event_id", event_id.as_str())]);
+        let event_id = self.event_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "usage_events.retrieve",
+                param: "event_id",
+            },
+        )?;
+        let path = build_path("/events/{event_id}", &[("event_id", event_id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -9146,22 +10227,19 @@ impl UsageEventsListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::Event>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/events".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::DefaultPageNumberPagination<crate::models::Event>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -9191,6 +10269,7 @@ impl std::future::IntoFuture for UsageEventsListBuilder {
 pub struct UsageEventsIngestBuilder {
     client: crate::Client,
     body: Option<crate::models::UsageEventsIngestParams>,
+    idempotency_key: Option<String>,
 }
 
 impl UsageEventsIngestBuilder {
@@ -9200,13 +10279,23 @@ impl UsageEventsIngestBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::UsageEventIngestResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "usage_events.ingest",
         })?;
         let path = "/events/ingest".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -9245,6 +10334,7 @@ impl MetersResource {
         MetersCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -9263,6 +10353,7 @@ impl MetersResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -9279,6 +10370,7 @@ impl MetersResource {
         MetersArchiveBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -9287,6 +10379,7 @@ impl MetersResource {
         MetersUnarchiveBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -9296,6 +10389,7 @@ impl MetersResource {
 pub struct MetersCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::MetersCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl MetersCreateBuilder {
@@ -9305,13 +10399,23 @@ impl MetersCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Meter> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "meters.create",
         })?;
         let path = "/meters".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -9354,16 +10458,15 @@ impl MetersRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Meter> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.retrieve",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/meters/{id}", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.retrieve",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/meters/{id}", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -9389,6 +10492,7 @@ pub struct MetersUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::MetersUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl MetersUpdateBuilder {
@@ -9404,17 +10508,29 @@ impl MetersUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Meter> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "meters.update",
         })?;
-        let path = build_path("/meters/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/meters/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -9453,22 +10569,19 @@ impl MetersListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::Meter>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/meters".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::DefaultPageNumberPagination<crate::models::Meter>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -9498,6 +10611,7 @@ impl std::future::IntoFuture for MetersListBuilder {
 pub struct MetersArchiveBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl MetersArchiveBuilder {
@@ -9507,14 +10621,26 @@ impl MetersArchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.archive",
-            param: "id",
-        })?;
-        let path = build_path("/meters/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::DELETE, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.archive",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/meters/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -9535,6 +10661,7 @@ impl std::future::IntoFuture for MetersArchiveBuilder {
 pub struct MetersUnarchiveBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl MetersUnarchiveBuilder {
@@ -9544,14 +10671,26 @@ impl MetersUnarchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.unarchive",
-            param: "id",
-        })?;
-        let path = build_path("/meters/{id}/unarchive", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.unarchive",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/meters/{id}/unarchive", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -9580,6 +10719,7 @@ impl MetersTranslationsResource {
             id: None,
             locale: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -9598,6 +10738,7 @@ impl MetersTranslationsResource {
             client: self.client.clone(),
             id: None,
             locale: None,
+            idempotency_key: None,
         }
     }
 }
@@ -9609,6 +10750,7 @@ pub struct MetersTranslationsUpdateBuilder {
     id: Option<String>,
     locale: Option<String>,
     body: Option<crate::models::MetersTranslationsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl MetersTranslationsUpdateBuilder {
@@ -9630,24 +10772,38 @@ impl MetersTranslationsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Translation> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.translations.update",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.translations.update",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.translations.update",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.translations.update",
+                param: "locale",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "meters.translations.update",
         })?;
         let path = build_path(
             "/meters/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -9690,16 +10846,15 @@ impl MetersTranslationsListBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::TranslationsListResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.translations.list",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/meters/{id}/translations", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.translations.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/meters/{id}/translations", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -9726,6 +10881,7 @@ pub struct MetersTranslationsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     locale: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl MetersTranslationsDeleteBuilder {
@@ -9741,21 +10897,35 @@ impl MetersTranslationsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.translations.delete",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "meters.translations.delete",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.translations.delete",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "meters.translations.delete",
+                param: "locale",
+            },
+        )?;
         let path = build_path(
             "/meters/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -9806,18 +10976,15 @@ impl BalancesRetrieveLedgerBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::BalanceLedgerEntry>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/balances/ledger".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::BalanceLedgerEntry>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -9870,6 +11037,7 @@ impl CreditEntitlementsResource {
         CreditEntitlementsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -9888,6 +11056,7 @@ impl CreditEntitlementsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -9904,6 +11073,7 @@ impl CreditEntitlementsResource {
         CreditEntitlementsDeleteBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -9912,6 +11082,7 @@ impl CreditEntitlementsResource {
         CreditEntitlementsUndeleteBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -9921,6 +11092,7 @@ impl CreditEntitlementsResource {
 pub struct CreditEntitlementsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::CreditEntitlementsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsCreateBuilder {
@@ -9930,13 +11102,23 @@ impl CreditEntitlementsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CreditEntitlement> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "credit_entitlements.create",
         })?;
         let path = "/credit-entitlements".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -9979,16 +11161,15 @@ impl CreditEntitlementsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::CreditEntitlement> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.retrieve",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/credit-entitlements/{id}", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.retrieve",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/credit-entitlements/{id}", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -10014,6 +11195,7 @@ pub struct CreditEntitlementsUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::CreditEntitlementsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsUpdateBuilder {
@@ -10029,17 +11211,29 @@ impl CreditEntitlementsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "credit_entitlements.update",
         })?;
-        let path = build_path("/credit-entitlements/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/credit-entitlements/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -10075,18 +11269,15 @@ impl CreditEntitlementsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::CreditEntitlement>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/credit-entitlements".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::CreditEntitlement>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -10119,6 +11310,7 @@ impl std::future::IntoFuture for CreditEntitlementsListBuilder {
 pub struct CreditEntitlementsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsDeleteBuilder {
@@ -10128,14 +11320,26 @@ impl CreditEntitlementsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.delete",
-            param: "id",
-        })?;
-        let path = build_path("/credit-entitlements/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::DELETE, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.delete",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/credit-entitlements/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -10156,6 +11360,7 @@ impl std::future::IntoFuture for CreditEntitlementsDeleteBuilder {
 pub struct CreditEntitlementsUndeleteBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsUndeleteBuilder {
@@ -10165,14 +11370,26 @@ impl CreditEntitlementsUndeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.undelete",
-            param: "id",
-        })?;
-        let path = build_path("/credit-entitlements/{id}/undelete", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.undelete",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/credit-entitlements/{id}/undelete", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -10201,6 +11418,7 @@ impl CreditEntitlementsTranslationsResource {
             id: None,
             locale: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -10219,6 +11437,7 @@ impl CreditEntitlementsTranslationsResource {
             client: self.client.clone(),
             id: None,
             locale: None,
+            idempotency_key: None,
         }
     }
 }
@@ -10230,6 +11449,7 @@ pub struct CreditEntitlementsTranslationsUpdateBuilder {
     id: Option<String>,
     locale: Option<String>,
     body: Option<crate::models::CreditEntitlementsTranslationsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsTranslationsUpdateBuilder {
@@ -10251,24 +11471,38 @@ impl CreditEntitlementsTranslationsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::CreditEntitlementTranslation> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.translations.update",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.translations.update",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.translations.update",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.translations.update",
+                param: "locale",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "credit_entitlements.translations.update",
         })?;
         let path = build_path(
             "/credit-entitlements/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -10314,19 +11548,18 @@ impl CreditEntitlementsTranslationsListBuilder {
         self,
     ) -> crate::error::Result<crate::models::CreditEntitlementTranslationsListResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.translations.list",
-            param: "id",
-        })?;
-        let query = self.query;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.translations.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/credit-entitlements/{id}/translations",
             &[("id", id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -10355,6 +11588,7 @@ pub struct CreditEntitlementsTranslationsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     locale: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsTranslationsDeleteBuilder {
@@ -10370,21 +11604,35 @@ impl CreditEntitlementsTranslationsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.translations.delete",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "credit_entitlements.translations.delete",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.translations.delete",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.translations.delete",
+                param: "locale",
+            },
+        )?;
         let path = build_path(
             "/credit-entitlements/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -10431,6 +11679,7 @@ impl CreditEntitlementsBalancesResource {
             credit_entitlement_id: None,
             customer_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -10478,25 +11727,26 @@ impl CreditEntitlementsBalancesRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::CustomerCreditBalance> {
         let client = self.client;
-        let credit_entitlement_id =
-            self.credit_entitlement_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "credit_entitlements.balances.retrieve",
-                    param: "credit_entitlement_id",
-                })?;
-        let customer_id = self
-            .customer_id
+        let credit_entitlement_id = self
+            .credit_entitlement_id
+            .filter(|value| !value.is_empty())
             .ok_or(crate::error::Error::MissingPathParam {
                 operation: "credit_entitlements.balances.retrieve",
-                param: "customer_id",
+                param: "credit_entitlement_id",
             })?;
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.balances.retrieve",
+                param: "customer_id",
+            },
+        )?;
         let path = build_path(
             "/credit-entitlements/{credit_entitlement_id}/balances/{customer_id}",
             &[
                 ("credit_entitlement_id", credit_entitlement_id.as_str()),
                 ("customer_id", customer_id.as_str()),
             ],
-        );
+        )?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -10545,27 +11795,25 @@ impl CreditEntitlementsBalancesListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::CustomerCreditBalance>,
     > {
         let client = self.client;
-        let credit_entitlement_id =
-            self.credit_entitlement_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "credit_entitlements.balances.list",
-                    param: "credit_entitlement_id",
-                })?;
-        let query = self.query;
+        let credit_entitlement_id = self
+            .credit_entitlement_id
+            .filter(|value| !value.is_empty())
+            .ok_or(crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.balances.list",
+                param: "credit_entitlement_id",
+            })?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/credit-entitlements/{credit_entitlement_id}/balances",
             &[("credit_entitlement_id", credit_entitlement_id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::CustomerCreditBalance>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -10600,6 +11848,7 @@ pub struct CreditEntitlementsBalancesCreateLedgerEntryBuilder {
     credit_entitlement_id: Option<String>,
     customer_id: Option<String>,
     body: Option<crate::models::CreditEntitlementsBalancesCreateLedgerEntryParams>,
+    idempotency_key: Option<String>,
 }
 
 impl CreditEntitlementsBalancesCreateLedgerEntryBuilder {
@@ -10624,22 +11873,30 @@ impl CreditEntitlementsBalancesCreateLedgerEntryBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(
         self,
     ) -> crate::error::Result<crate::models::BalanceCreateLedgerEntryResponse> {
         let client = self.client;
-        let credit_entitlement_id =
-            self.credit_entitlement_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "credit_entitlements.balances.create_ledger_entry",
-                    param: "credit_entitlement_id",
-                })?;
-        let customer_id = self
-            .customer_id
+        let credit_entitlement_id = self
+            .credit_entitlement_id
+            .filter(|value| !value.is_empty())
             .ok_or(crate::error::Error::MissingPathParam {
                 operation: "credit_entitlements.balances.create_ledger_entry",
-                param: "customer_id",
+                param: "credit_entitlement_id",
             })?;
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.balances.create_ledger_entry",
+                param: "customer_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "credit_entitlements.balances.create_ledger_entry",
         })?;
@@ -10649,8 +11906,11 @@ impl CreditEntitlementsBalancesCreateLedgerEntryBuilder {
                 ("credit_entitlement_id", credit_entitlement_id.as_str()),
                 ("customer_id", customer_id.as_str()),
             ],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -10705,36 +11965,34 @@ impl CreditEntitlementsBalancesListGrantsBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::BalanceListGrantsResponse>,
     > {
         let client = self.client;
-        let credit_entitlement_id =
-            self.credit_entitlement_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "credit_entitlements.balances.list_grants",
-                    param: "credit_entitlement_id",
-                })?;
-        let customer_id = self
-            .customer_id
+        let credit_entitlement_id = self
+            .credit_entitlement_id
+            .filter(|value| !value.is_empty())
             .ok_or(crate::error::Error::MissingPathParam {
                 operation: "credit_entitlements.balances.list_grants",
-                param: "customer_id",
+                param: "credit_entitlement_id",
             })?;
-        let query = self.query;
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.balances.list_grants",
+                param: "customer_id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/credit-entitlements/{credit_entitlement_id}/balances/{customer_id}/grants",
             &[
                 ("credit_entitlement_id", credit_entitlement_id.as_str()),
                 ("customer_id", customer_id.as_str()),
             ],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::BalanceListGrantsResponse>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -10796,36 +12054,34 @@ impl CreditEntitlementsBalancesListLedgerBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::CreditLedgerEntry>,
     > {
         let client = self.client;
-        let credit_entitlement_id =
-            self.credit_entitlement_id
-                .ok_or(crate::error::Error::MissingPathParam {
-                    operation: "credit_entitlements.balances.list_ledger",
-                    param: "credit_entitlement_id",
-                })?;
-        let customer_id = self
-            .customer_id
+        let credit_entitlement_id = self
+            .credit_entitlement_id
+            .filter(|value| !value.is_empty())
             .ok_or(crate::error::Error::MissingPathParam {
                 operation: "credit_entitlements.balances.list_ledger",
-                param: "customer_id",
+                param: "credit_entitlement_id",
             })?;
-        let query = self.query;
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "credit_entitlements.balances.list_ledger",
+                param: "customer_id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/credit-entitlements/{credit_entitlement_id}/balances/{customer_id}/ledger",
             &[
                 ("credit_entitlement_id", credit_entitlement_id.as_str()),
                 ("customer_id", customer_id.as_str()),
             ],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::CreditLedgerEntry>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -10885,6 +12141,7 @@ impl EntitlementsResource {
         EntitlementsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -10903,6 +12160,7 @@ impl EntitlementsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -10919,6 +12177,7 @@ impl EntitlementsResource {
         EntitlementsDeleteBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -10928,6 +12187,7 @@ impl EntitlementsResource {
 pub struct EntitlementsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::EntitlementsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsCreateBuilder {
@@ -10937,13 +12197,23 @@ impl EntitlementsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Entitlement> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "entitlements.create",
         })?;
         let path = "/entitlements".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -10986,16 +12256,15 @@ impl EntitlementsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::Entitlement> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.retrieve",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/entitlements/{id}", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.retrieve",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/entitlements/{id}", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -11021,6 +12290,7 @@ pub struct EntitlementsUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::EntitlementsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsUpdateBuilder {
@@ -11036,17 +12306,29 @@ impl EntitlementsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Entitlement> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "entitlements.update",
         })?;
-        let path = build_path("/entitlements/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/entitlements/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -11085,18 +12367,15 @@ impl EntitlementsListBuilder {
     ) -> crate::error::Result<crate::models::DefaultPageNumberPagination<crate::models::Entitlement>>
     {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/entitlements".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::Entitlement>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -11127,6 +12406,7 @@ impl std::future::IntoFuture for EntitlementsListBuilder {
 pub struct EntitlementsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsDeleteBuilder {
@@ -11136,14 +12416,26 @@ impl EntitlementsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.delete",
-            param: "id",
-        })?;
-        let path = build_path("/entitlements/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::DELETE, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.delete",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/entitlements/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -11172,6 +12464,7 @@ impl EntitlementsTranslationsResource {
             id: None,
             locale: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -11190,6 +12483,7 @@ impl EntitlementsTranslationsResource {
             client: self.client.clone(),
             id: None,
             locale: None,
+            idempotency_key: None,
         }
     }
 }
@@ -11201,6 +12495,7 @@ pub struct EntitlementsTranslationsUpdateBuilder {
     id: Option<String>,
     locale: Option<String>,
     body: Option<crate::models::EntitlementsTranslationsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsTranslationsUpdateBuilder {
@@ -11222,24 +12517,38 @@ impl EntitlementsTranslationsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::EntitlementTranslation> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.translations.update",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.translations.update",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.translations.update",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.translations.update",
+                param: "locale",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "entitlements.translations.update",
         })?;
         let path = build_path(
             "/entitlements/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -11285,16 +12594,15 @@ impl EntitlementsTranslationsListBuilder {
         self,
     ) -> crate::error::Result<crate::models::EntitlementTranslationsListResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.translations.list",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/entitlements/{id}/translations", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.translations.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/entitlements/{id}/translations", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -11323,6 +12631,7 @@ pub struct EntitlementsTranslationsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     locale: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsTranslationsDeleteBuilder {
@@ -11338,21 +12647,35 @@ impl EntitlementsTranslationsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.translations.delete",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.translations.delete",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.translations.delete",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.translations.delete",
+                param: "locale",
+            },
+        )?;
         let path = build_path(
             "/entitlements/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -11380,6 +12703,7 @@ impl EntitlementsFilesResource {
             client: self.client.clone(),
             id: None,
             file_id: None,
+            idempotency_key: None,
         }
     }
 
@@ -11388,6 +12712,7 @@ impl EntitlementsFilesResource {
         EntitlementsFilesUploadBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -11398,6 +12723,7 @@ pub struct EntitlementsFilesDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     file_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsFilesDeleteBuilder {
@@ -11413,21 +12739,35 @@ impl EntitlementsFilesDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.files.delete",
-            param: "id",
-        })?;
-        let file_id = self.file_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.files.delete",
-            param: "file_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.files.delete",
+                param: "id",
+            },
+        )?;
+        let file_id = self.file_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.files.delete",
+                param: "file_id",
+            },
+        )?;
         let path = build_path(
             "/entitlements/{id}/files/{file_id}",
             &[("id", id.as_str()), ("file_id", file_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -11448,6 +12788,7 @@ impl std::future::IntoFuture for EntitlementsFilesDeleteBuilder {
 pub struct EntitlementsFilesUploadBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsFilesUploadBuilder {
@@ -11457,14 +12798,26 @@ impl EntitlementsFilesUploadBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::FileUploadResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.files.upload",
-            param: "id",
-        })?;
-        let path = build_path("/entitlements/{id}/files", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.files.upload",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/entitlements/{id}/files", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -11497,6 +12850,7 @@ impl EntitlementsGrantsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -11507,6 +12861,7 @@ impl EntitlementsGrantsResource {
             id: None,
             grant_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -11525,6 +12880,7 @@ impl EntitlementsGrantsResource {
             client: self.client.clone(),
             grant_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -11542,6 +12898,7 @@ impl EntitlementsGrantsResource {
             client: self.client.clone(),
             id: None,
             grant_id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -11552,6 +12909,7 @@ pub struct EntitlementsGrantsCreateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::EntitlementsGrantsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsGrantsCreateBuilder {
@@ -11567,17 +12925,29 @@ impl EntitlementsGrantsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::EntitlementGrant> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.create",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.create",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "entitlements.grants.create",
         })?;
-        let path = build_path("/entitlements/{id}/grants", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let path = build_path("/entitlements/{id}/grants", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -11604,6 +12974,7 @@ pub struct EntitlementsGrantsUpdateBuilder {
     id: Option<String>,
     grant_id: Option<String>,
     body: Option<crate::models::EntitlementsGrantsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsGrantsUpdateBuilder {
@@ -11625,24 +12996,38 @@ impl EntitlementsGrantsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::EntitlementGrant> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.update",
-            param: "id",
-        })?;
-        let grant_id = self.grant_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.update",
-            param: "grant_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.update",
+                param: "id",
+            },
+        )?;
+        let grant_id = self.grant_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.update",
+                param: "grant_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "entitlements.grants.update",
         })?;
         let path = build_path(
             "/entitlements/{id}/grants/{grant_id}",
             &[("id", id.as_str()), ("grant_id", grant_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -11689,22 +13074,21 @@ impl EntitlementsGrantsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>,
     > {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.list",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/entitlements/{id}/grants", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/entitlements/{id}/grants", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -11736,6 +13120,7 @@ pub struct EntitlementsGrantsFulfillLicenseKeyBuilder {
     client: crate::Client,
     grant_id: Option<String>,
     body: Option<crate::models::EntitlementsGrantsFulfillLicenseKeyParams>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsGrantsFulfillLicenseKeyBuilder {
@@ -11751,20 +13136,32 @@ impl EntitlementsGrantsFulfillLicenseKeyBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::EntitlementGrant> {
         let client = self.client;
-        let grant_id = self.grant_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.fulfill_license_key",
-            param: "grant_id",
-        })?;
+        let grant_id = self.grant_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.fulfill_license_key",
+                param: "grant_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "entitlements.grants.fulfill_license_key",
         })?;
         let path = build_path(
             "/grants/{grant_id}/license-key",
             &[("grant_id", grant_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -11804,18 +13201,15 @@ impl EntitlementsGrantsListAllBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/entitlements/grants".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::EntitlementGrant>>(request).await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -11847,6 +13241,7 @@ pub struct EntitlementsGrantsRevokeBuilder {
     client: crate::Client,
     id: Option<String>,
     grant_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl EntitlementsGrantsRevokeBuilder {
@@ -11862,21 +13257,35 @@ impl EntitlementsGrantsRevokeBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::EntitlementGrant> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.revoke",
-            param: "id",
-        })?;
-        let grant_id = self.grant_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "entitlements.grants.revoke",
-            param: "grant_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.revoke",
+                param: "id",
+            },
+        )?;
+        let grant_id = self.grant_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "entitlements.grants.revoke",
+                param: "grant_id",
+            },
+        )?;
         let path = build_path(
             "/entitlements/{id}/grants/{grant_id}",
             &[("id", id.as_str()), ("grant_id", grant_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_response(request).await
     }
 }
@@ -11921,6 +13330,7 @@ impl ProductCollectionsResource {
         ProductCollectionsCreateBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -11939,6 +13349,7 @@ impl ProductCollectionsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -11955,6 +13366,7 @@ impl ProductCollectionsResource {
         ProductCollectionsDeleteBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -11963,6 +13375,7 @@ impl ProductCollectionsResource {
         ProductCollectionsUnarchiveBuilder {
             client: self.client.clone(),
             id: None,
+            idempotency_key: None,
         }
     }
 
@@ -11972,6 +13385,7 @@ impl ProductCollectionsResource {
             client: self.client.clone(),
             id: None,
             query: None,
+            idempotency_key: None,
         }
     }
 }
@@ -11981,6 +13395,7 @@ impl ProductCollectionsResource {
 pub struct ProductCollectionsCreateBuilder {
     client: crate::Client,
     body: Option<crate::models::ProductCollectionsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsCreateBuilder {
@@ -11990,13 +13405,23 @@ impl ProductCollectionsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ProductCollection> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.create",
         })?;
         let path = "/product-collections".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -12039,16 +13464,15 @@ impl ProductCollectionsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::ProductCollection> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.retrieve",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/product-collections/{id}", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.retrieve",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/product-collections/{id}", &[("id", id.as_str())])?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -12074,6 +13498,7 @@ pub struct ProductCollectionsUpdateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::ProductCollectionsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsUpdateBuilder {
@@ -12089,17 +13514,29 @@ impl ProductCollectionsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.update",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.update",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.update",
         })?;
-        let path = build_path("/product-collections/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
+        let path = build_path("/product-collections/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -12135,23 +13572,20 @@ impl ProductCollectionsListBuilder {
         crate::models::DefaultPageNumberPagination<crate::models::ProductCollectionListResponse>,
     > {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/product-collections".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page =
             client
                 .handle_response::<crate::models::DefaultPageNumberPagination<
                     crate::models::ProductCollectionListResponse,
                 >>(request)
                 .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -12184,6 +13618,7 @@ impl std::future::IntoFuture for ProductCollectionsListBuilder {
 pub struct ProductCollectionsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsDeleteBuilder {
@@ -12193,14 +13628,26 @@ impl ProductCollectionsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.delete",
-            param: "id",
-        })?;
-        let path = build_path("/product-collections/{id}", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::DELETE, &path);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.delete",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/product-collections/{id}", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
         client.handle_empty(request).await
     }
 }
@@ -12221,6 +13668,7 @@ impl std::future::IntoFuture for ProductCollectionsDeleteBuilder {
 pub struct ProductCollectionsUnarchiveBuilder {
     client: crate::Client,
     id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsUnarchiveBuilder {
@@ -12230,19 +13678,31 @@ impl ProductCollectionsUnarchiveBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(
         self,
     ) -> crate::error::Result<crate::models::ProductCollectionUnarchiveResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.unarchive",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.unarchive",
+                param: "id",
+            },
+        )?;
         let path = build_path(
             "/product-collections/{id}/unarchive",
             &[("id", id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path);
         client.handle_response(request).await
     }
 }
@@ -12271,6 +13731,7 @@ pub struct ProductCollectionsUpdateImagesBuilder {
     client: crate::Client,
     id: Option<String>,
     query: Option<serde_json::Value>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsUpdateImagesBuilder {
@@ -12286,20 +13747,29 @@ impl ProductCollectionsUpdateImagesBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(
         self,
     ) -> crate::error::Result<crate::models::ProductCollectionUpdateImagesResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.update_images",
-            param: "id",
-        })?;
-        let query = self.query;
-        let path = build_path("/product-collections/{id}/images", &[("id", id.as_str())]);
-        let mut request = client.request(reqwest::Method::PUT, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.update_images",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path("/product-collections/{id}/images", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).query(&query),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -12335,6 +13805,7 @@ impl ProductCollectionsTranslationsResource {
             id: None,
             locale: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -12353,6 +13824,7 @@ impl ProductCollectionsTranslationsResource {
             client: self.client.clone(),
             id: None,
             locale: None,
+            idempotency_key: None,
         }
     }
 }
@@ -12364,6 +13836,7 @@ pub struct ProductCollectionsTranslationsUpdateBuilder {
     id: Option<String>,
     locale: Option<String>,
     body: Option<crate::models::ProductCollectionsTranslationsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsTranslationsUpdateBuilder {
@@ -12385,24 +13858,38 @@ impl ProductCollectionsTranslationsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::Translation> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.translations.update",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.translations.update",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.translations.update",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.translations.update",
+                param: "locale",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.translations.update",
         })?;
         let path = build_path(
             "/product-collections/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PUT, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PUT, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -12445,19 +13932,18 @@ impl ProductCollectionsTranslationsListBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::TranslationsListResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.translations.list",
-            param: "id",
-        })?;
-        let query = self.query;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.translations.list",
+                param: "id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
         let path = build_path(
             "/product-collections/{id}/translations",
             &[("id", id.as_str())],
-        );
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         client.handle_response(request).await
     }
 }
@@ -12484,6 +13970,7 @@ pub struct ProductCollectionsTranslationsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     locale: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsTranslationsDeleteBuilder {
@@ -12499,21 +13986,35 @@ impl ProductCollectionsTranslationsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.translations.delete",
-            param: "id",
-        })?;
-        let locale = self.locale.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.translations.delete",
-            param: "locale",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.translations.delete",
+                param: "id",
+            },
+        )?;
+        let locale = self.locale.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.translations.delete",
+                param: "locale",
+            },
+        )?;
         let path = build_path(
             "/product-collections/{id}/translations/{locale}",
             &[("id", id.as_str()), ("locale", locale.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -12548,6 +14049,7 @@ impl ProductCollectionsGroupsResource {
             client: self.client.clone(),
             id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -12558,6 +14060,7 @@ impl ProductCollectionsGroupsResource {
             id: None,
             group_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -12567,6 +14070,7 @@ impl ProductCollectionsGroupsResource {
             client: self.client.clone(),
             id: None,
             group_id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -12577,6 +14081,7 @@ pub struct ProductCollectionsGroupsCreateBuilder {
     client: crate::Client,
     id: Option<String>,
     body: Option<crate::models::ProductCollectionsGroupsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsGroupsCreateBuilder {
@@ -12592,17 +14097,29 @@ impl ProductCollectionsGroupsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ProductCollectionGroupResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.create",
-            param: "id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.create",
+                param: "id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.groups.create",
         })?;
-        let path = build_path("/product-collections/{id}/groups", &[("id", id.as_str())]);
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let path = build_path("/product-collections/{id}/groups", &[("id", id.as_str())])?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -12630,6 +14147,7 @@ pub struct ProductCollectionsGroupsUpdateBuilder {
     id: Option<String>,
     group_id: Option<String>,
     body: Option<crate::models::ProductCollectionsGroupsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsGroupsUpdateBuilder {
@@ -12651,24 +14169,38 @@ impl ProductCollectionsGroupsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.update",
-            param: "id",
-        })?;
-        let group_id = self.group_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.update",
-            param: "group_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.update",
+                param: "id",
+            },
+        )?;
+        let group_id = self.group_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.update",
+                param: "group_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.groups.update",
         })?;
         let path = build_path(
             "/product-collections/{id}/groups/{group_id}",
             &[("id", id.as_str()), ("group_id", group_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_empty(request).await
     }
 }
@@ -12690,6 +14222,7 @@ pub struct ProductCollectionsGroupsDeleteBuilder {
     client: crate::Client,
     id: Option<String>,
     group_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsGroupsDeleteBuilder {
@@ -12705,21 +14238,35 @@ impl ProductCollectionsGroupsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.delete",
-            param: "id",
-        })?;
-        let group_id = self.group_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.delete",
-            param: "group_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.delete",
+                param: "id",
+            },
+        )?;
+        let group_id = self.group_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.delete",
+                param: "group_id",
+            },
+        )?;
         let path = build_path(
             "/product-collections/{id}/groups/{group_id}",
             &[("id", id.as_str()), ("group_id", group_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -12748,6 +14295,7 @@ impl ProductCollectionsGroupsItemsResource {
             id: None,
             group_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -12759,6 +14307,7 @@ impl ProductCollectionsGroupsItemsResource {
             group_id: None,
             item_id: None,
             body: None,
+            idempotency_key: None,
         }
     }
 
@@ -12769,6 +14318,7 @@ impl ProductCollectionsGroupsItemsResource {
             id: None,
             group_id: None,
             item_id: None,
+            idempotency_key: None,
         }
     }
 }
@@ -12780,6 +14330,7 @@ pub struct ProductCollectionsGroupsItemsCreateBuilder {
     id: Option<String>,
     group_id: Option<String>,
     body: Option<crate::models::ProductCollectionsGroupsItemsCreateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsGroupsItemsCreateBuilder {
@@ -12801,24 +14352,38 @@ impl ProductCollectionsGroupsItemsCreateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ItemCreateResponse> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.create",
-            param: "id",
-        })?;
-        let group_id = self.group_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.create",
-            param: "group_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.create",
+                param: "id",
+            },
+        )?;
+        let group_id = self.group_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.create",
+                param: "group_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.groups.items.create",
         })?;
         let path = build_path(
             "/product-collections/{id}/groups/{group_id}/items",
             &[("id", id.as_str()), ("group_id", group_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
         client.handle_response(request).await
     }
 }
@@ -12847,6 +14412,7 @@ pub struct ProductCollectionsGroupsItemsUpdateBuilder {
     group_id: Option<String>,
     item_id: Option<String>,
     body: Option<crate::models::ProductCollectionsGroupsItemsUpdateParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsGroupsItemsUpdateBuilder {
@@ -12874,20 +14440,33 @@ impl ProductCollectionsGroupsItemsUpdateBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.update",
-            param: "id",
-        })?;
-        let group_id = self.group_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.update",
-            param: "group_id",
-        })?;
-        let item_id = self.item_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.update",
-            param: "item_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.update",
+                param: "id",
+            },
+        )?;
+        let group_id = self.group_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.update",
+                param: "group_id",
+            },
+        )?;
+        let item_id = self.item_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.update",
+                param: "item_id",
+            },
+        )?;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "product_collections.groups.items.update",
         })?;
@@ -12898,8 +14477,11 @@ impl ProductCollectionsGroupsItemsUpdateBuilder {
                 ("group_id", group_id.as_str()),
                 ("item_id", item_id.as_str()),
             ],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::PATCH, &path).json(&body),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::PATCH, &path).json(&body);
         client.handle_empty(request).await
     }
 }
@@ -12922,6 +14504,7 @@ pub struct ProductCollectionsGroupsItemsDeleteBuilder {
     id: Option<String>,
     group_id: Option<String>,
     item_id: Option<String>,
+    idempotency_key: Option<String>,
 }
 
 impl ProductCollectionsGroupsItemsDeleteBuilder {
@@ -12943,20 +14526,33 @@ impl ProductCollectionsGroupsItemsDeleteBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<()> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.delete",
-            param: "id",
-        })?;
-        let group_id = self.group_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.delete",
-            param: "group_id",
-        })?;
-        let item_id = self.item_id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "product_collections.groups.items.delete",
-            param: "item_id",
-        })?;
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.delete",
+                param: "id",
+            },
+        )?;
+        let group_id = self.group_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.delete",
+                param: "group_id",
+            },
+        )?;
+        let item_id = self.item_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "product_collections.groups.items.delete",
+                param: "item_id",
+            },
+        )?;
         let path = build_path(
             "/product-collections/{id}/groups/{group_id}/items/{item_id}",
             &[
@@ -12964,8 +14560,11 @@ impl ProductCollectionsGroupsItemsDeleteBuilder {
                 ("group_id", group_id.as_str()),
                 ("item_id", item_id.as_str()),
             ],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
         );
-        let request = client.request(reqwest::Method::DELETE, &path);
         client.handle_empty(request).await
     }
 }
@@ -12999,6 +14598,7 @@ impl ModerationResource {
         ModerationScreenBuilder {
             client: self.client.clone(),
             body: None,
+            idempotency_key: None,
         }
     }
 }
@@ -13041,6 +14641,7 @@ impl std::future::IntoFuture for ModerationRetrieveUsageBuilder {
 pub struct ModerationScreenBuilder {
     client: crate::Client,
     body: Option<crate::models::ModerationScreenParams>,
+    idempotency_key: Option<String>,
 }
 
 impl ModerationScreenBuilder {
@@ -13050,13 +14651,23 @@ impl ModerationScreenBuilder {
         self
     }
 
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
     pub async fn send(self) -> crate::error::Result<crate::models::ModerationScreenResponse> {
         let client = self.client;
         let body = self.body.ok_or(crate::error::Error::MissingBody {
             operation: "moderation.screen",
         })?;
         let path = "/moderation/screen".to_string();
-        let request = client.request(reqwest::Method::POST, &path).json(&body);
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
         client.handle_response(request).await
     }
 }
@@ -13165,11 +14776,13 @@ impl AuditLogsRetrieveBuilder {
 
     pub async fn send(self) -> crate::error::Result<crate::models::AuditEntry> {
         let client = self.client;
-        let id = self.id.ok_or(crate::error::Error::MissingPathParam {
-            operation: "audit_logs.retrieve",
-            param: "id",
-        })?;
-        let path = build_path("/audit-logs/{id}", &[("id", id.as_str())]);
+        let id = self.id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "audit_logs.retrieve",
+                param: "id",
+            },
+        )?;
+        let path = build_path("/audit-logs/{id}", &[("id", id.as_str())])?;
         let request = client.request(reqwest::Method::GET, &path);
         client.handle_response(request).await
     }
@@ -13208,22 +14821,19 @@ impl AuditLogsListBuilder {
         self,
     ) -> crate::error::Result<crate::models::ItemsCursorPagination<crate::models::AuditEntry>> {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/audit-logs".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::ItemsCursorPagination<crate::models::AuditEntry>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -13281,22 +14891,19 @@ impl SecurityHistoryListBuilder {
         self,
     ) -> crate::error::Result<crate::models::ItemsCursorPagination<crate::models::AuditEntry>> {
         let client = self.client;
-        let query = self.query;
+        let query = crate::query::params(self.query)?;
         let path = "/security-history".to_string();
-        let mut request = client.request(reqwest::Method::GET, &path);
-        if let Some(query) = &query {
-            request = request.query(query);
-        }
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
         let mut page = client
             .handle_response::<crate::models::ItemsCursorPagination<crate::models::AuditEntry>>(
                 request,
             )
             .await?;
-        page.set_pagination_context(crate::client::PaginationContext::new(
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
             client.clone(),
             reqwest::Method::GET,
             path,
-            query.unwrap_or_else(|| serde_json::json!({})),
+            query,
         ));
         Ok(page)
     }
@@ -13362,5 +14969,38 @@ impl std::future::IntoFuture for MeRetrieveBuilder {
 
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
+    }
+}
+
+impl WebhooksResource {
+    /// Returns the event of a webhook without a check of its signature. Anyone can send such a webhook.
+    pub fn unsafe_unwrap(
+        &self,
+        payload: impl AsRef<[u8]>,
+    ) -> crate::error::Result<crate::models::WebhookEvent> {
+        Ok(serde_json::from_slice(payload.as_ref())?)
+    }
+}
+
+impl WebhooksResource {
+    /// Checks that a webhook has a valid signature and is at most 5 minutes old, and returns its event.
+    ///
+    /// - `payload`: the body of the request, exactly as it arrived.
+    /// - `headers`: the headers of the request, for example a `&HeaderMap`.
+    /// - `key`: the webhook key. With `None`, the `DODO_PAYMENTS_WEBHOOK_KEY` environment variable has it.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Config`](crate::Error::Config) if the webhook or the key is not valid, and
+    /// [`Error::Json`](crate::Error::Json) if the payload does not fit the model of its event.
+    pub fn unwrap<N: AsRef<str>, V: AsRef<[u8]>>(
+        &self,
+        payload: impl AsRef<[u8]>,
+        headers: impl IntoIterator<Item = (N, V)>,
+        key: Option<&str>,
+    ) -> crate::error::Result<crate::models::WebhookEvent> {
+        let payload = payload.as_ref();
+        crate::webhooks::verify(payload, headers, key)?;
+        Ok(serde_json::from_slice(payload)?)
     }
 }
