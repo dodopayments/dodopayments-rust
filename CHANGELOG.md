@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.136.2](https://github.com/dodopayments/dodopayments-rust/compare/v1.136.1...v1.136.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** no longer turn on the tokio features macros and rt-multi-thread. If you use #[tokio::main], turn them on in your own Cargo.toml ([f4087ab](https://github.com/dodopayments/dodopayments-rust/commit/f4087ab024e895d4345e04405f32775b70ee2d5f))
+
+
+### Documentation
+
+* declare Rust 1.75 as the lowest version, and explain the setup for versions before 1.88 ([f4087ab](https://github.com/dodopayments/dodopayments-rust/commit/f4087ab024e895d4345e04405f32775b70ee2d5f))
+
 ## [1.136.1](https://github.com/dodopayments/dodopayments-rust/compare/v1.136.0...v1.136.1) (2027-01-01)
 
 
