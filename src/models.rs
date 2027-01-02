@@ -1919,7 +1919,7 @@ pub struct BlockedCustomerNote {
 
 #[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NoteRequest {
-    pub text: String,
+    pub note: String,
     #[doc(hidden)]
     #[serde(skip)]
     pub _non_exhaustive: (),
@@ -2346,7 +2346,7 @@ pub struct Product {
     pub updated_at: String,
     pub addons: Option<Vec<String>>,
     pub description: Option<String>,
-    pub digital_product_delivery: Option<Box<crate::models::DigitalProductDelivery>>,
+    pub digital_product_delivery: Option<serde_json::Value>,
     pub image: Option<String>,
     pub license_key_activation_message: Option<String>,
     pub license_key_activations_limit: Option<i64>,
@@ -6755,9 +6755,18 @@ pub struct CustomersWalletsLedgerEntriesCreateParams {
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct BlocklistCustomersNotesCreateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct BlocklistCustomersNotesUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
+    pub note: Option<String>,
     #[doc(hidden)]
     #[serde(skip)]
     pub _non_exhaustive: (),
