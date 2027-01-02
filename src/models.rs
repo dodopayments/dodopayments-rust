@@ -1,3 +1,4 @@
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AppliedDiscount {
     pub amount: i64,
@@ -8,91 +9,168 @@ pub struct AppliedDiscount {
     pub cycles: Option<i64>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutAddon {
     pub addon_id: String,
     pub quantity: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub max_quantity: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub min_quantity: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionBillingAddress {
     pub country: Box<crate::models::CountryCode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub city: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub street: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub zipcode: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionCustomization {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub checkout_variant: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub force_language: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub google_pay_button_style: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_method_layout: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub show_inline_discount_input: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub show_non_express_payment_methods: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub show_on_demand_tag: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub show_order_details: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub theme_config: Option<Box<crate::models::ThemeConfig>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionFlags {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_currency_selection: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_business_name: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_city: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_country: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_email: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_name: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_state: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_street: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_tax_id: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_editing_zipcode: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_discount_code: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_editing_addons: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_phone_number_collection: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_tax_id: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub always_create_new_customer: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub redirect_immediately: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub require_cardholder_name: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub require_phone_number: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub require_tax_id: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub require_terms_acceptance: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub single_page: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionRequest {
     pub product_cart: Vec<crate::models::ProductItemReq>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allowed_payment_method_types: Option<Vec<crate::models::PaymentMethodTypes>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub billing_address: Option<Box<crate::models::CheckoutSessionBillingAddress>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub billing_currency: Option<Box<crate::models::Currency>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub cancel_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub confirm: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub custom_fields: Option<Vec<crate::models::CustomField>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub customer: Option<Box<crate::models::CustomerRequest>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_business_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub customization: Option<Box<crate::models::CheckoutSessionCustomization>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub discount_code: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub discount_codes: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_flags: Option<Box<crate::models::CheckoutSessionFlags>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub force_3ds: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mandate_min_amount_inr_paise: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Box<crate::models::Metadata>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub minimal_address: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_method_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub product_collection_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub return_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub session_expires_in_minutes: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub short_link: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub show_saved_payment_methods: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub subscription_data: Option<Box<crate::models::SubscriptionData>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionResponse {
     pub session_id: String,
@@ -117,6 +195,7 @@ impl std::fmt::Debug for CheckoutSessionResponse {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionStatus {
     pub id: String,
@@ -128,69 +207,118 @@ pub struct CheckoutSessionStatus {
     pub payment_status: Option<Box<crate::models::IntentStatus>>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomField {
     pub field_type: String,
     pub key: String,
     pub label: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub options: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub placeholder: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub required: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscountCoverage {
     pub code: String,
     pub covers: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductItemReq {
     pub product_id: String,
     pub quantity: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub addons: Option<Vec<crate::models::CheckoutAddon>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub amount: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credit_entitlements: Option<Vec<serde_json::Value>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionData {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub on_demand: Option<Box<crate::models::OnDemandSubscription>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub trial_period_days: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ThemeConfig {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub dark: Option<Box<crate::models::ThemeModeConfig>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub font_primary_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub font_secondary_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub font_size: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub font_weight: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub light: Option<Box<crate::models::ThemeModeConfig>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub pay_button_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub radius: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ThemeModeConfig {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub bg_primary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub bg_secondary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub border_primary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub border_secondary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub button_primary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub button_primary_hover: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub button_secondary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub button_secondary_hover: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub button_text_primary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub button_text_secondary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub input_focus_border: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub text_error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub text_placeholder: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub text_primary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub text_secondary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub text_success: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionPreviewResponse {
     pub billing_country: Box<crate::models::CountryCode>,
@@ -214,6 +342,7 @@ pub struct CheckoutSessionPreviewResponse {
     pub trial_period_days: Option<i64>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AcceptedPolicy {
     pub brand_id: String,
@@ -222,21 +351,32 @@ pub struct AcceptedPolicy {
     pub refund_policy: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AttachExistingCustomer {
     pub customer_id: String,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BillingAddress {
     pub country: Box<crate::models::CountryCode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub city: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub street: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub zipcode: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum ChargeType {
     #[serde(rename = "new")]
     New,
@@ -250,6 +390,7 @@ pub enum ChargeType {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreateNewCustomer {
     pub email: String,
@@ -274,12 +415,14 @@ impl std::fmt::Debug for CreateNewCustomer {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomFieldResponse {
     pub key: String,
     pub value: String,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerLimitedDetails {
     pub customer_id: String,
@@ -306,12 +449,14 @@ impl std::fmt::Debug for CustomerLimitedDetails {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum CustomerRequest {
     AttachExistingCustomer(Box<crate::models::AttachExistingCustomer>),
     NewCustomer(Box<crate::models::NewCustomer>),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum IntentStatus {
     #[serde(rename = "succeeded")]
     Succeeded,
@@ -339,6 +484,7 @@ pub enum IntentStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ManualRetry {
     pub invoice_id: String,
@@ -351,6 +497,7 @@ pub struct ManualRetry {
     pub status: Option<Box<crate::models::IntentStatus>>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ManualRetryState {
     pub can_retry: bool,
@@ -363,11 +510,16 @@ pub struct ManualRetryState {
     pub retry_available_at: Option<String>,
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NewCustomer {
     pub email: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub phone_number: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for NewCustomer {
@@ -383,14 +535,20 @@ impl std::fmt::Debug for NewCustomer {
     }
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct OneTimeProductCartItem {
     pub product_id: String,
     pub quantity: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub addons: Option<Vec<crate::models::AttachAddon>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub amount: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Payment {
     pub accepted_policies: Vec<crate::models::AcceptedPolicy>,
@@ -451,6 +609,7 @@ pub struct Payment {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum PaymentMethodTypes {
     #[serde(rename = "ach")]
     ACH,
@@ -681,6 +840,7 @@ pub enum PaymentMethodTypes {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum PaymentRefundStatus {
     #[serde(rename = "partial")]
     Partial,
@@ -690,6 +850,7 @@ pub enum PaymentRefundStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RefundListItem {
     pub business_id: String,
@@ -707,6 +868,7 @@ pub struct RefundListItem {
     pub reason: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionServicePeriod {
     pub ends_at: String,
@@ -716,6 +878,7 @@ pub struct SubscriptionServicePeriod {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum ThreeDSFlow {
     #[serde(rename = "challenge")]
     Challenge,
@@ -726,6 +889,7 @@ pub enum ThreeDSFlow {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum ThreeDSStatus {
     #[serde(rename = "authenticated")]
     Authenticated,
@@ -743,6 +907,7 @@ pub enum ThreeDSStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentCreateResponse {
     pub client_secret: String,
@@ -774,6 +939,7 @@ impl std::fmt::Debug for PaymentCreateResponse {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentListResponse {
     pub billing_country: Box<crate::models::CountryCode>,
@@ -812,6 +978,7 @@ pub struct PaymentListResponse {
     pub three_ds_version: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentRetrieveLineItemsResponse {
     pub currency: Box<crate::models::Currency>,
@@ -819,19 +986,24 @@ pub struct PaymentRetrieveLineItemsResponse {
     pub partial_refund_allowed: bool,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddonCartResponseItem {
     pub addon_id: String,
     pub quantity: i64,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AttachAddon {
     pub addon_id: String,
     pub quantity: i64,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum CancellationFeedback {
     #[serde(rename = "too_expensive")]
     TooExpensive,
@@ -853,6 +1025,7 @@ pub enum CancellationFeedback {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementCartResponse {
     pub auto_top_up: Box<crate::models::AutoTopUpResponse>,
@@ -878,6 +1051,7 @@ pub struct CreditEntitlementCartResponse {
     pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FuturePayment {
     pub amount: i64,
@@ -886,6 +1060,7 @@ pub struct FuturePayment {
     pub cycles: Option<i64>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MeterCartResponseItem {
     pub currency: Box<crate::models::Currency>,
@@ -897,6 +1072,7 @@ pub struct MeterCartResponseItem {
     pub price_per_unit: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MeterCreditEntitlementCartResponse {
     pub credit_entitlement_id: String,
@@ -906,15 +1082,23 @@ pub struct MeterCreditEntitlementCartResponse {
     pub product_id: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct OnDemandSubscription {
     pub mandate_only: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub adaptive_currency_fees_inclusive: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub product_currency: Option<Box<crate::models::Currency>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub product_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub product_price: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ScheduledPlanChange {
     pub id: String,
@@ -931,6 +1115,7 @@ pub struct ScheduledPlanChange {
     pub product_name: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Subscription {
     pub addons: Vec<crate::models::AddonCartResponseItem>,
@@ -986,6 +1171,7 @@ pub struct Subscription {
     pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionCancelledBy {
     pub actor_type: String,
@@ -994,6 +1180,7 @@ pub struct SubscriptionCancelledBy {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum SubscriptionStatus {
     #[serde(rename = "pending")]
     Pending,
@@ -1015,17 +1202,20 @@ pub enum SubscriptionStatus {
     Unknown,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum TimeInterval {
     Day,
     Week,
     Month,
     Year,
+    #[default]
     #[serde(other)]
     Unknown,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum TrialType {
     #[serde(rename = "none")]
     None,
@@ -1037,27 +1227,44 @@ pub enum TrialType {
     Unknown,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct UpdateSubscriptionPlanReq {
     pub product_id: String,
     pub proration_billing_mode: String,
     pub quantity: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub adaptive_currency_fees_inclusive: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub addons: Option<Vec<crate::models::AttachAddon>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub cancel_older_payment_link: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub cancel_scheduled_change_plan: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub collect_via_payment_link: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub discount_code: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub discount_codes: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub effective_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub invoice: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Box<crate::models::Metadata>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub on_payment_failure: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub return_url: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum UsageThresholdFailureAction {
     #[serde(rename = "hold")]
     Hold,
@@ -1067,6 +1274,7 @@ pub enum UsageThresholdFailureAction {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionCreateResponse {
     pub addons: Vec<crate::models::AddonCartResponseItem>,
@@ -1109,6 +1317,7 @@ impl std::fmt::Debug for SubscriptionCreateResponse {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionListResponse {
     pub billing: Box<crate::models::BillingAddress>,
@@ -1156,6 +1365,7 @@ pub struct SubscriptionListResponse {
     pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionChangePlanResponse {
     pub client_secret: Option<String>,
@@ -1182,11 +1392,13 @@ impl std::fmt::Debug for SubscriptionChangePlanResponse {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionChargeResponse {
     pub payment_id: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionPreviewChangePlanResponse {
     pub immediate_charge: serde_json::Value,
@@ -1194,12 +1406,14 @@ pub struct SubscriptionPreviewChangePlanResponse {
     pub future_payments: Option<Vec<crate::models::FuturePayment>>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionRetrieveCreditUsageResponse {
     pub items: Vec<serde_json::Value>,
     pub subscription_id: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionRetrieveUsageHistoryResponse {
     pub end_date: String,
@@ -1207,6 +1421,7 @@ pub struct SubscriptionRetrieveUsageHistoryResponse {
     pub start_date: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionStartTrialResponse {
     pub invoice_id: String,
@@ -1214,6 +1429,7 @@ pub struct SubscriptionStartTrialResponse {
     pub trial_ends_at: String,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUpdatePaymentMethodResponse {
     pub client_secret: Option<String>,
@@ -1237,6 +1453,7 @@ impl std::fmt::Debug for SubscriptionUpdatePaymentMethodResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum CollectionMethod {
     #[serde(rename = "auto_charge")]
     AutoCharge,
@@ -1247,6 +1464,7 @@ pub enum CollectionMethod {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum DunningState {
     #[serde(rename = "not_started")]
     NotStarted,
@@ -1260,6 +1478,7 @@ pub enum DunningState {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Invoice {
     pub allowed_actions: Vec<String>,
@@ -1304,6 +1523,7 @@ pub struct Invoice {
     pub sent_at: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceEvent {
     pub actor: String,
@@ -1315,6 +1535,7 @@ pub struct InvoiceEvent {
     pub actor_email: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceLine {
     pub amount: i64,
@@ -1336,6 +1557,7 @@ pub struct InvoiceLine {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum InvoiceStatus {
     #[serde(rename = "open")]
     Open,
@@ -1353,17 +1575,20 @@ pub enum InvoiceStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceCreateHostedLinkResponse {
     pub expires_at: String,
     pub hosted_url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceListEventsResponse {
     pub items: Vec<crate::models::InvoiceEvent>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseActivateResponse {
     pub id: String,
@@ -1375,11 +1600,13 @@ pub struct LicenseActivateResponse {
     pub product: serde_json::Value,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseValidateResponse {
     pub valid: bool,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKey {
     pub id: String,
@@ -1422,6 +1649,7 @@ impl std::fmt::Debug for LicenseKey {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum LicenseKeyStatus {
     #[serde(rename = "active")]
     Active,
@@ -1433,6 +1661,7 @@ pub enum LicenseKeyStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeyInstance {
     pub id: String,
@@ -1442,6 +1671,7 @@ pub struct LicenseKeyInstance {
     pub name: String,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct Customer {
     pub business_id: String,
@@ -1476,26 +1706,31 @@ impl std::fmt::Debug for Customer {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerPortalSession {
     pub link: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerListCreditEntitlementsResponse {
     pub items: Vec<serde_json::Value>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerListEntitlementsResponse {
     pub items: Vec<serde_json::Value>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerRetrievePaymentMethodsResponse {
     pub items: Vec<serde_json::Value>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerWallet {
     pub balance: i64,
@@ -1505,12 +1740,14 @@ pub struct CustomerWallet {
     pub updated_at: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WalletListResponse {
     pub items: Vec<crate::models::CustomerWallet>,
     pub total_balance_usd: i64,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerWalletTransaction {
     pub id: String,
@@ -1527,6 +1764,7 @@ pub struct CustomerWalletTransaction {
     pub reference_object_id: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EmailBody {
     pub merchant_authored: bool,
@@ -1537,6 +1775,7 @@ pub struct EmailBody {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum EmailFailureCode {
     #[serde(rename = "mailbox_not_found")]
     MailboxNotFound,
@@ -1560,6 +1799,7 @@ pub enum EmailFailureCode {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EmailLogItem {
     pub category: String,
@@ -1577,6 +1817,7 @@ pub struct EmailLogItem {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum EmailLogStatus {
     #[serde(rename = "sent")]
     Sent,
@@ -1592,6 +1833,7 @@ pub enum EmailLogStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EmailPolicies {
     pub requires_different_address: bool,
@@ -1601,11 +1843,13 @@ pub struct EmailPolicies {
     pub superseded: bool,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BlockByCustomerID {
     pub customer_id: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BlockByEmail {
     pub email: String,
@@ -1613,11 +1857,13 @@ pub struct BlockByEmail {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum BlockIdentifier {
     BlockByCustomerID(Box<crate::models::BlockByCustomerID>),
     BlockByEmail(Box<crate::models::BlockByEmail>),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BlockedCustomer {
     pub id: String,
@@ -1637,6 +1883,7 @@ pub struct BlockedCustomer {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum BlockedCustomerSource {
     #[serde(rename = "blocklist_page")]
     BlocklistPage,
@@ -1654,11 +1901,13 @@ pub enum BlockedCustomerSource {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum CreateBlockedCustomerRequest {
     Variant0(serde_json::Value),
     Variant1(serde_json::Value),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BlockedCustomerNote {
     pub id: String,
@@ -1668,11 +1917,15 @@ pub struct BlockedCustomerNote {
     pub updated_at: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NoteRequest {
     pub text: String,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Refund {
     pub brand_id: String,
@@ -1695,6 +1948,7 @@ pub struct Refund {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum RefundNetworkReferenceType {
     #[serde(rename = "acquirer_reference_number")]
     AcquirerReferenceNumber,
@@ -1709,6 +1963,7 @@ pub enum RefundNetworkReferenceType {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum RefundStatus {
     #[serde(rename = "succeeded")]
     Succeeded,
@@ -1722,6 +1977,7 @@ pub enum RefundStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Dispute {
     pub amount: String,
@@ -1739,6 +1995,7 @@ pub struct Dispute {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum DisputeStage {
     #[serde(rename = "pre_dispute")]
     PreDispute,
@@ -1751,6 +2008,7 @@ pub enum DisputeStage {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum DisputeStatus {
     #[serde(rename = "dispute_opened")]
     DisputeOpened,
@@ -1770,6 +2028,7 @@ pub enum DisputeStatus {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GetDispute {
     pub accepted_policies: Vec<crate::models::AcceptedPolicy>,
@@ -1796,6 +2055,7 @@ pub struct GetDispute {
     pub terms_accepted_at: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeListResponse {
     pub amount: String,
@@ -1816,6 +2076,7 @@ pub struct DisputeListResponse {
     pub reason_title: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeEvidence {
     pub id: String,
@@ -1830,6 +2091,7 @@ pub struct DisputeEvidence {
     pub remarks: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeEvidenceFile {
     pub file_id: String,
@@ -1839,14 +2101,19 @@ pub struct DisputeEvidenceFile {
     pub size_bytes: Option<i64>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EvidenceFileInput {
     pub file_id: String,
     pub file_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub evidence_type: Option<Box<crate::models::EvidenceFileType>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum EvidenceFileType {
     #[serde(rename = "receipt")]
     Receipt,
@@ -1870,6 +2137,7 @@ pub enum EvidenceFileType {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EvidenceFileUpload {
     pub expires_at: String,
@@ -1877,6 +2145,7 @@ pub struct EvidenceFileUpload {
     pub upload_url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutListResponse {
     pub amount: i64,
@@ -1898,6 +2167,7 @@ pub struct PayoutListResponse {
 
 pub type BreakupRetrieveResponse = Vec<serde_json::Value>;
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DetailListResponse {
     pub id: String,
@@ -1911,47 +2181,81 @@ pub struct DetailListResponse {
     pub reference_object_id: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddMeterToPrice {
     pub meter_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credit_entitlement_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub free_threshold: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub measurement_unit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub meter_units_per_credit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub price_per_unit: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AttachCreditEntitlement {
     pub credit_entitlement_id: String,
     pub credits_amount: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_top_up: Option<Box<crate::models::AutoTopUpRequest>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub currency: Option<Box<crate::models::Currency>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_after_days: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at_renewal: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub low_balance_threshold_percent: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub max_rollover_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub overage_behavior: Option<Box<crate::models::CbbOverageBehavior>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub overage_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub overage_limit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub price_per_unit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub proration_behavior: Option<Box<crate::models::CbbProrationBehavior>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rollover_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rollover_percentage: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rollover_timeframe_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub trial_credits: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub trial_credits_expire_after_trial: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AttachProductEntitlement {
     pub entitlement_id: String,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum CbbProrationBehavior {
     #[serde(rename = "prorate")]
     Prorate,
@@ -1961,6 +2265,7 @@ pub enum CbbProrationBehavior {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementMappingResponse {
     pub id: String,
@@ -1987,6 +2292,7 @@ pub struct CreditEntitlementMappingResponse {
     pub trial_credits: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DigitalProductDelivery {
     pub files: Vec<crate::models::DigitalProductDeliveryFile>,
@@ -1994,6 +2300,7 @@ pub struct DigitalProductDelivery {
     pub instructions: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DigitalProductDeliveryFile {
     pub download_url: String,
@@ -2004,20 +2311,25 @@ pub struct DigitalProductDeliveryFile {
     pub file_size: Option<i64>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeyDuration {
     pub count: i64,
     pub interval: Box<crate::models::TimeInterval>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum Price {
     Variant0(serde_json::Value),
     Variant1(serde_json::Value),
     Variant2(serde_json::Value),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Product {
     pub brand_id: String,
@@ -2045,6 +2357,7 @@ pub struct Product {
     pub receipt_note: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductEntitlementSummary {
     pub id: String,
@@ -2054,6 +2367,7 @@ pub struct ProductEntitlementSummary {
     pub description: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductListResponse {
     pub brand_id: String,
@@ -2075,12 +2389,14 @@ pub struct ProductListResponse {
     pub tax_inclusive: Option<bool>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductUpdateFilesResponse {
     pub file_id: String,
     pub url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductTranslation {
     pub locale: Box<crate::models::Locale>,
@@ -2090,23 +2406,27 @@ pub struct ProductTranslation {
     pub receipt_note: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductTranslationsListResponse {
     pub items: Vec<crate::models::ProductTranslation>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ImageUpdateResponse {
     pub url: String,
     pub image_id: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ShortLinkCreateResponse {
     pub full_url: String,
     pub short_url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ShortLinkListResponse {
     pub created_at: String,
@@ -2115,11 +2435,13 @@ pub struct ShortLinkListResponse {
     pub short_url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ListLocalizedPricesResponse {
     pub items: Vec<crate::models::LocalizedPrice>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LocalizedPrice {
     pub id: String,
@@ -2133,6 +2455,7 @@ pub struct LocalizedPrice {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum PricingMode {
     #[serde(rename = "by_currency")]
     ByCurrency,
@@ -2142,7 +2465,8 @@ pub enum PricingMode {
     Unknown,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum CountryCode {
     #[serde(rename = "AF")]
     Af,
@@ -2638,11 +2962,13 @@ pub enum CountryCode {
     Zm,
     #[serde(rename = "ZW")]
     Zw,
+    #[default]
     #[serde(other)]
     Unknown,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum Currency {
     #[serde(rename = "AED")]
     Aed,
@@ -2938,6 +3264,7 @@ pub enum Currency {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FeeAmount {
     pub amount: i64,
@@ -2945,6 +3272,7 @@ pub struct FeeAmount {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum Locale {
     #[serde(rename = "ar")]
     Ar,
@@ -2998,6 +3326,7 @@ pub enum Locale {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LocaleInfo {
     pub code: Box<crate::models::Locale>,
@@ -3008,6 +3337,7 @@ pub struct LocaleInfo {
 pub type Metadata = std::collections::HashMap<String, serde_json::Value>;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum TaxCategory {
     #[serde(rename = "digital_products")]
     DigitalProducts,
@@ -3023,6 +3353,7 @@ pub enum TaxCategory {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Translation {
     pub locale: Box<crate::models::Locale>,
@@ -3031,6 +3362,7 @@ pub struct Translation {
     pub name: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TranslationsListResponse {
     pub items: Vec<crate::models::Translation>,
@@ -3040,6 +3372,7 @@ pub type MiscListLocalesResponse = Vec<crate::models::LocaleInfo>;
 
 pub type MiscListSupportedCountriesResponse = Vec<crate::models::CountryCode>;
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Discount {
     pub amount: i64,
@@ -3063,6 +3396,7 @@ pub struct Discount {
     pub usage_limit: Option<i64>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscountDetail {
     pub amount: i64,
@@ -3084,6 +3418,7 @@ pub struct DiscountDetail {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum DiscountType {
     #[serde(rename = "flat")]
     Flat,
@@ -3093,19 +3428,37 @@ pub enum DiscountType {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscountRetrieveReservationsResponse {
     pub items: Vec<serde_json::Value>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DiscountCustomer {
+    pub customer_id: String,
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CustomerAttachResponse {
+    pub items: Vec<crate::models::DiscountCustomer>,
+}
+
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddonPriceTier {
     pub min: i64,
     pub unit_price: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub max: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum AddonPricingModel {
     #[serde(rename = "flat")]
     Flat,
@@ -3117,6 +3470,7 @@ pub enum AddonPricingModel {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddonResponse {
     pub id: String,
@@ -3137,6 +3491,7 @@ pub struct AddonResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum AddonTrialBilling {
     #[serde(rename = "at_trial_end")]
     AtTrialEnd,
@@ -3146,6 +3501,7 @@ pub enum AddonTrialBilling {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PriceBreakdown {
     pub currency: Box<crate::models::Currency>,
@@ -3153,12 +3509,14 @@ pub struct PriceBreakdown {
     pub tiers: Vec<serde_json::Value>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddonUpdateImagesResponse {
     pub image_id: String,
     pub url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Brand {
     pub brand_id: String,
@@ -3176,12 +3534,14 @@ pub struct Brand {
     pub url: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BrandListResponse {
     pub items: Vec<crate::models::Brand>,
     pub website_domains: Option<Vec<serde_json::Value>>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BrandArchiveResponse {
     pub archived_at: String,
@@ -3193,12 +3553,14 @@ pub struct BrandArchiveResponse {
     pub moved_to_brand_id: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BrandUpdateImagesResponse {
     pub image_id: String,
     pub url: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BrandPolicies {
     pub brand_id: String,
@@ -3206,6 +3568,7 @@ pub struct BrandPolicies {
     pub updated_at: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WebhookDetails {
     pub id: String,
@@ -3219,6 +3582,7 @@ pub struct WebhookDetails {
     pub rate_limit: Option<i64>,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct WebhookRetrieveSecretResponse {
     pub secret: String,
@@ -3232,6 +3596,7 @@ impl std::fmt::Debug for WebhookRetrieveSecretResponse {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AbandonedCheckoutDetectedWebhookEvent {
     pub business_id: String,
@@ -3240,6 +3605,7 @@ pub struct AbandonedCheckoutDetectedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AbandonedCheckoutRecoveredWebhookEvent {
     pub business_id: String,
@@ -3248,6 +3614,7 @@ pub struct AbandonedCheckoutRecoveredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionBlockedWebhookEvent {
     pub business_id: String,
@@ -3256,6 +3623,7 @@ pub struct CheckoutSessionBlockedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionCreatedWebhookEvent {
     pub business_id: String,
@@ -3264,6 +3632,7 @@ pub struct CheckoutSessionCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionExpiredWebhookEvent {
     pub business_id: String,
@@ -3272,6 +3641,7 @@ pub struct CheckoutSessionExpiredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CheckoutSessionUpdatedWebhookEvent {
     pub business_id: String,
@@ -3280,6 +3650,7 @@ pub struct CheckoutSessionUpdatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditAddedWebhookEvent {
     pub business_id: String,
@@ -3288,6 +3659,7 @@ pub struct CreditAddedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditAutoTopUpFailedWebhookEvent {
     pub business_id: String,
@@ -3296,6 +3668,7 @@ pub struct CreditAutoTopUpFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditAutoTopUpSucceededWebhookEvent {
     pub business_id: String,
@@ -3304,6 +3677,7 @@ pub struct CreditAutoTopUpSucceededWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditBalanceLowWebhookEvent {
     pub business_id: String,
@@ -3312,6 +3686,7 @@ pub struct CreditBalanceLowWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditDeductedWebhookEvent {
     pub business_id: String,
@@ -3320,6 +3695,7 @@ pub struct CreditDeductedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditExpiredWebhookEvent {
     pub business_id: String,
@@ -3328,6 +3704,7 @@ pub struct CreditExpiredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditManualAdjustmentWebhookEvent {
     pub business_id: String,
@@ -3336,6 +3713,7 @@ pub struct CreditManualAdjustmentWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditOverageChargedWebhookEvent {
     pub business_id: String,
@@ -3344,6 +3722,7 @@ pub struct CreditOverageChargedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditOverageResetWebhookEvent {
     pub business_id: String,
@@ -3352,6 +3731,7 @@ pub struct CreditOverageResetWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditRolledOverWebhookEvent {
     pub business_id: String,
@@ -3360,6 +3740,7 @@ pub struct CreditRolledOverWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditRolloverForfeitedWebhookEvent {
     pub business_id: String,
@@ -3368,6 +3749,7 @@ pub struct CreditRolloverForfeitedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerCreatedWebhookEvent {
     pub business_id: String,
@@ -3376,6 +3758,7 @@ pub struct CustomerCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerUpdatedWebhookEvent {
     pub business_id: String,
@@ -3384,6 +3767,7 @@ pub struct CustomerUpdatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscountCreatedWebhookEvent {
     pub business_id: String,
@@ -3392,6 +3776,7 @@ pub struct DiscountCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscountDeletedWebhookEvent {
     pub business_id: String,
@@ -3400,6 +3785,7 @@ pub struct DiscountDeletedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DiscountUpdatedWebhookEvent {
     pub business_id: String,
@@ -3408,6 +3794,7 @@ pub struct DiscountUpdatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeAcceptedWebhookEvent {
     pub business_id: String,
@@ -3416,6 +3803,7 @@ pub struct DisputeAcceptedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeCancelledWebhookEvent {
     pub business_id: String,
@@ -3424,6 +3812,7 @@ pub struct DisputeCancelledWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeChallengedWebhookEvent {
     pub business_id: String,
@@ -3432,6 +3821,7 @@ pub struct DisputeChallengedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeExpiredWebhookEvent {
     pub business_id: String,
@@ -3440,6 +3830,7 @@ pub struct DisputeExpiredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeLostWebhookEvent {
     pub business_id: String,
@@ -3448,6 +3839,7 @@ pub struct DisputeLostWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeOpenedWebhookEvent {
     pub business_id: String,
@@ -3456,6 +3848,7 @@ pub struct DisputeOpenedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DisputeWonWebhookEvent {
     pub business_id: String,
@@ -3464,6 +3857,7 @@ pub struct DisputeWonWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DunningRecoveredWebhookEvent {
     pub business_id: String,
@@ -3472,6 +3866,7 @@ pub struct DunningRecoveredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DunningStartedWebhookEvent {
     pub business_id: String,
@@ -3480,6 +3875,7 @@ pub struct DunningStartedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementGrantCreatedWebhookEvent {
     pub business_id: String,
@@ -3488,6 +3884,7 @@ pub struct EntitlementGrantCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementGrantDeliveredWebhookEvent {
     pub business_id: String,
@@ -3496,6 +3893,7 @@ pub struct EntitlementGrantDeliveredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementGrantFailedWebhookEvent {
     pub business_id: String,
@@ -3504,6 +3902,7 @@ pub struct EntitlementGrantFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementGrantRevokedWebhookEvent {
     pub business_id: String,
@@ -3512,6 +3911,7 @@ pub struct EntitlementGrantRevokedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceFinalizedWebhookEvent {
     pub business_id: String,
@@ -3520,6 +3920,7 @@ pub struct InvoiceFinalizedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceMarkedUncollectableWebhookEvent {
     pub business_id: String,
@@ -3528,6 +3929,7 @@ pub struct InvoiceMarkedUncollectableWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoicePaidWebhookEvent {
     pub business_id: String,
@@ -3536,6 +3938,7 @@ pub struct InvoicePaidWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoicePastDueWebhookEvent {
     pub business_id: String,
@@ -3544,6 +3947,7 @@ pub struct InvoicePastDueWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoicePaymentFailedWebhookEvent {
     pub business_id: String,
@@ -3552,6 +3956,7 @@ pub struct InvoicePaymentFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceReopenedWebhookEvent {
     pub business_id: String,
@@ -3560,6 +3965,7 @@ pub struct InvoiceReopenedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceSentWebhookEvent {
     pub business_id: String,
@@ -3568,6 +3974,7 @@ pub struct InvoiceSentWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct InvoiceVoidedWebhookEvent {
     pub business_id: String,
@@ -3576,6 +3983,7 @@ pub struct InvoiceVoidedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeyCreatedWebhookEvent {
     pub business_id: String,
@@ -3584,6 +3992,7 @@ pub struct LicenseKeyCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentCancelledWebhookEvent {
     pub business_id: String,
@@ -3592,6 +4001,7 @@ pub struct PaymentCancelledWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentFailedWebhookEvent {
     pub business_id: String,
@@ -3600,6 +4010,7 @@ pub struct PaymentFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentProcessingWebhookEvent {
     pub business_id: String,
@@ -3608,6 +4019,7 @@ pub struct PaymentProcessingWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PaymentSucceededWebhookEvent {
     pub business_id: String,
@@ -3616,6 +4028,7 @@ pub struct PaymentSucceededWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutCreatedWebhookEvent {
     pub business_id: String,
@@ -3624,6 +4037,7 @@ pub struct PayoutCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutFailedWebhookEvent {
     pub business_id: String,
@@ -3632,6 +4046,7 @@ pub struct PayoutFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutInProgressWebhookEvent {
     pub business_id: String,
@@ -3640,6 +4055,7 @@ pub struct PayoutInProgressWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutOnHoldWebhookEvent {
     pub business_id: String,
@@ -3648,6 +4064,7 @@ pub struct PayoutOnHoldWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PayoutSuccessWebhookEvent {
     pub business_id: String,
@@ -3656,6 +4073,7 @@ pub struct PayoutSuccessWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCreatedWebhookEvent {
     pub business_id: String,
@@ -3664,6 +4082,7 @@ pub struct ProductCreatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductUpdatedWebhookEvent {
     pub business_id: String,
@@ -3672,6 +4091,7 @@ pub struct ProductUpdatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RefundFailedWebhookEvent {
     pub business_id: String,
@@ -3680,6 +4100,7 @@ pub struct RefundFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RefundSucceededWebhookEvent {
     pub business_id: String,
@@ -3688,6 +4109,7 @@ pub struct RefundSucceededWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionActiveWebhookEvent {
     pub business_id: String,
@@ -3696,6 +4118,7 @@ pub struct SubscriptionActiveWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionCancelledWebhookEvent {
     pub business_id: String,
@@ -3704,6 +4127,7 @@ pub struct SubscriptionCancelledWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionExpiredWebhookEvent {
     pub business_id: String,
@@ -3712,6 +4136,7 @@ pub struct SubscriptionExpiredWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionFailedWebhookEvent {
     pub business_id: String,
@@ -3720,6 +4145,7 @@ pub struct SubscriptionFailedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionOnHoldWebhookEvent {
     pub business_id: String,
@@ -3728,6 +4154,7 @@ pub struct SubscriptionOnHoldWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionPastDueWebhookEvent {
     pub business_id: String,
@@ -3736,6 +4163,7 @@ pub struct SubscriptionPastDueWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionPausedWebhookEvent {
     pub business_id: String,
@@ -3744,6 +4172,7 @@ pub struct SubscriptionPausedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionPaymentMethodInactiveWebhookEvent {
     pub business_id: String,
@@ -3752,6 +4181,7 @@ pub struct SubscriptionPaymentMethodInactiveWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionPlanChangedWebhookEvent {
     pub business_id: String,
@@ -3760,6 +4190,7 @@ pub struct SubscriptionPlanChangedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionReactivatedWebhookEvent {
     pub business_id: String,
@@ -3768,6 +4199,7 @@ pub struct SubscriptionReactivatedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionRenewedWebhookEvent {
     pub business_id: String,
@@ -3776,6 +4208,7 @@ pub struct SubscriptionRenewedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUnpausedWebhookEvent {
     pub business_id: String,
@@ -3784,6 +4217,7 @@ pub struct SubscriptionUnpausedWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUpcomingResumeWebhookEvent {
     pub business_id: String,
@@ -3792,6 +4226,7 @@ pub struct SubscriptionUpcomingResumeWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUpdatePaymentMethodWebhookEvent {
     pub business_id: String,
@@ -3800,6 +4235,7 @@ pub struct SubscriptionUpdatePaymentMethodWebhookEvent {
     pub r#type: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionUpdatedWebhookEvent {
     pub business_id: String,
@@ -3808,190 +4244,7 @@ pub struct SubscriptionUpdatedWebhookEvent {
     pub r#type: String,
 }
 
-#[deprecated(note = "it can give an event the model of another event, use `WebhookEvent`")]
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(untagged)]
-pub enum UnsafeUnwrapWebhookEvent {
-    AbandonedCheckoutDetectedWebhookEvent(
-        Box<crate::models::AbandonedCheckoutDetectedWebhookEvent>,
-    ),
-    AbandonedCheckoutRecoveredWebhookEvent(
-        Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>,
-    ),
-    CheckoutSessionBlockedWebhookEvent(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
-    CheckoutSessionCreatedWebhookEvent(Box<crate::models::CheckoutSessionCreatedWebhookEvent>),
-    CheckoutSessionExpiredWebhookEvent(Box<crate::models::CheckoutSessionExpiredWebhookEvent>),
-    CheckoutSessionUpdatedWebhookEvent(Box<crate::models::CheckoutSessionUpdatedWebhookEvent>),
-    CreditAddedWebhookEvent(Box<crate::models::CreditAddedWebhookEvent>),
-    CreditAutoTopUpFailedWebhookEvent(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
-    CreditAutoTopUpSucceededWebhookEvent(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
-    CreditBalanceLowWebhookEvent(Box<crate::models::CreditBalanceLowWebhookEvent>),
-    CreditDeductedWebhookEvent(Box<crate::models::CreditDeductedWebhookEvent>),
-    CreditExpiredWebhookEvent(Box<crate::models::CreditExpiredWebhookEvent>),
-    CreditManualAdjustmentWebhookEvent(Box<crate::models::CreditManualAdjustmentWebhookEvent>),
-    CreditOverageChargedWebhookEvent(Box<crate::models::CreditOverageChargedWebhookEvent>),
-    CreditOverageResetWebhookEvent(Box<crate::models::CreditOverageResetWebhookEvent>),
-    CreditRolledOverWebhookEvent(Box<crate::models::CreditRolledOverWebhookEvent>),
-    CreditRolloverForfeitedWebhookEvent(Box<crate::models::CreditRolloverForfeitedWebhookEvent>),
-    CustomerCreatedWebhookEvent(Box<crate::models::CustomerCreatedWebhookEvent>),
-    CustomerUpdatedWebhookEvent(Box<crate::models::CustomerUpdatedWebhookEvent>),
-    DiscountCreatedWebhookEvent(Box<crate::models::DiscountCreatedWebhookEvent>),
-    DiscountDeletedWebhookEvent(Box<crate::models::DiscountDeletedWebhookEvent>),
-    DiscountUpdatedWebhookEvent(Box<crate::models::DiscountUpdatedWebhookEvent>),
-    DisputeAcceptedWebhookEvent(Box<crate::models::DisputeAcceptedWebhookEvent>),
-    DisputeCancelledWebhookEvent(Box<crate::models::DisputeCancelledWebhookEvent>),
-    DisputeChallengedWebhookEvent(Box<crate::models::DisputeChallengedWebhookEvent>),
-    DisputeExpiredWebhookEvent(Box<crate::models::DisputeExpiredWebhookEvent>),
-    DisputeLostWebhookEvent(Box<crate::models::DisputeLostWebhookEvent>),
-    DisputeOpenedWebhookEvent(Box<crate::models::DisputeOpenedWebhookEvent>),
-    DisputeWonWebhookEvent(Box<crate::models::DisputeWonWebhookEvent>),
-    DunningRecoveredWebhookEvent(Box<crate::models::DunningRecoveredWebhookEvent>),
-    DunningStartedWebhookEvent(Box<crate::models::DunningStartedWebhookEvent>),
-    EntitlementGrantCreatedWebhookEvent(Box<crate::models::EntitlementGrantCreatedWebhookEvent>),
-    EntitlementGrantDeliveredWebhookEvent(
-        Box<crate::models::EntitlementGrantDeliveredWebhookEvent>,
-    ),
-    EntitlementGrantFailedWebhookEvent(Box<crate::models::EntitlementGrantFailedWebhookEvent>),
-    EntitlementGrantRevokedWebhookEvent(Box<crate::models::EntitlementGrantRevokedWebhookEvent>),
-    InvoiceFinalizedWebhookEvent(Box<crate::models::InvoiceFinalizedWebhookEvent>),
-    InvoiceMarkedUncollectableWebhookEvent(
-        Box<crate::models::InvoiceMarkedUncollectableWebhookEvent>,
-    ),
-    InvoicePaidWebhookEvent(Box<crate::models::InvoicePaidWebhookEvent>),
-    InvoicePastDueWebhookEvent(Box<crate::models::InvoicePastDueWebhookEvent>),
-    InvoicePaymentFailedWebhookEvent(Box<crate::models::InvoicePaymentFailedWebhookEvent>),
-    InvoiceReopenedWebhookEvent(Box<crate::models::InvoiceReopenedWebhookEvent>),
-    InvoiceSentWebhookEvent(Box<crate::models::InvoiceSentWebhookEvent>),
-    InvoiceVoidedWebhookEvent(Box<crate::models::InvoiceVoidedWebhookEvent>),
-    LicenseKeyCreatedWebhookEvent(Box<crate::models::LicenseKeyCreatedWebhookEvent>),
-    PaymentCancelledWebhookEvent(Box<crate::models::PaymentCancelledWebhookEvent>),
-    PaymentFailedWebhookEvent(Box<crate::models::PaymentFailedWebhookEvent>),
-    PaymentProcessingWebhookEvent(Box<crate::models::PaymentProcessingWebhookEvent>),
-    PaymentSucceededWebhookEvent(Box<crate::models::PaymentSucceededWebhookEvent>),
-    PayoutCreatedWebhookEvent(Box<crate::models::PayoutCreatedWebhookEvent>),
-    PayoutFailedWebhookEvent(Box<crate::models::PayoutFailedWebhookEvent>),
-    PayoutInProgressWebhookEvent(Box<crate::models::PayoutInProgressWebhookEvent>),
-    PayoutOnHoldWebhookEvent(Box<crate::models::PayoutOnHoldWebhookEvent>),
-    PayoutSuccessWebhookEvent(Box<crate::models::PayoutSuccessWebhookEvent>),
-    ProductCreatedWebhookEvent(Box<crate::models::ProductCreatedWebhookEvent>),
-    ProductUpdatedWebhookEvent(Box<crate::models::ProductUpdatedWebhookEvent>),
-    RefundFailedWebhookEvent(Box<crate::models::RefundFailedWebhookEvent>),
-    RefundSucceededWebhookEvent(Box<crate::models::RefundSucceededWebhookEvent>),
-    SubscriptionActiveWebhookEvent(Box<crate::models::SubscriptionActiveWebhookEvent>),
-    SubscriptionCancelledWebhookEvent(Box<crate::models::SubscriptionCancelledWebhookEvent>),
-    SubscriptionExpiredWebhookEvent(Box<crate::models::SubscriptionExpiredWebhookEvent>),
-    SubscriptionFailedWebhookEvent(Box<crate::models::SubscriptionFailedWebhookEvent>),
-    SubscriptionOnHoldWebhookEvent(Box<crate::models::SubscriptionOnHoldWebhookEvent>),
-    SubscriptionPastDueWebhookEvent(Box<crate::models::SubscriptionPastDueWebhookEvent>),
-    SubscriptionPausedWebhookEvent(Box<crate::models::SubscriptionPausedWebhookEvent>),
-    SubscriptionPaymentMethodInactiveWebhookEvent(
-        Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
-    ),
-    SubscriptionPlanChangedWebhookEvent(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
-    SubscriptionReactivatedWebhookEvent(Box<crate::models::SubscriptionReactivatedWebhookEvent>),
-    SubscriptionRenewedWebhookEvent(Box<crate::models::SubscriptionRenewedWebhookEvent>),
-    SubscriptionUnpausedWebhookEvent(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
-    SubscriptionUpcomingResumeWebhookEvent(
-        Box<crate::models::SubscriptionUpcomingResumeWebhookEvent>,
-    ),
-    SubscriptionUpdatePaymentMethodWebhookEvent(
-        Box<crate::models::SubscriptionUpdatePaymentMethodWebhookEvent>,
-    ),
-    SubscriptionUpdatedWebhookEvent(Box<crate::models::SubscriptionUpdatedWebhookEvent>),
-}
-
-#[deprecated(note = "it can give an event the model of another event, use `WebhookEvent`")]
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(untagged)]
-pub enum UnwrapWebhookEvent {
-    AbandonedCheckoutDetectedWebhookEvent(
-        Box<crate::models::AbandonedCheckoutDetectedWebhookEvent>,
-    ),
-    AbandonedCheckoutRecoveredWebhookEvent(
-        Box<crate::models::AbandonedCheckoutRecoveredWebhookEvent>,
-    ),
-    CheckoutSessionBlockedWebhookEvent(Box<crate::models::CheckoutSessionBlockedWebhookEvent>),
-    CheckoutSessionCreatedWebhookEvent(Box<crate::models::CheckoutSessionCreatedWebhookEvent>),
-    CheckoutSessionExpiredWebhookEvent(Box<crate::models::CheckoutSessionExpiredWebhookEvent>),
-    CheckoutSessionUpdatedWebhookEvent(Box<crate::models::CheckoutSessionUpdatedWebhookEvent>),
-    CreditAddedWebhookEvent(Box<crate::models::CreditAddedWebhookEvent>),
-    CreditAutoTopUpFailedWebhookEvent(Box<crate::models::CreditAutoTopUpFailedWebhookEvent>),
-    CreditAutoTopUpSucceededWebhookEvent(Box<crate::models::CreditAutoTopUpSucceededWebhookEvent>),
-    CreditBalanceLowWebhookEvent(Box<crate::models::CreditBalanceLowWebhookEvent>),
-    CreditDeductedWebhookEvent(Box<crate::models::CreditDeductedWebhookEvent>),
-    CreditExpiredWebhookEvent(Box<crate::models::CreditExpiredWebhookEvent>),
-    CreditManualAdjustmentWebhookEvent(Box<crate::models::CreditManualAdjustmentWebhookEvent>),
-    CreditOverageChargedWebhookEvent(Box<crate::models::CreditOverageChargedWebhookEvent>),
-    CreditOverageResetWebhookEvent(Box<crate::models::CreditOverageResetWebhookEvent>),
-    CreditRolledOverWebhookEvent(Box<crate::models::CreditRolledOverWebhookEvent>),
-    CreditRolloverForfeitedWebhookEvent(Box<crate::models::CreditRolloverForfeitedWebhookEvent>),
-    CustomerCreatedWebhookEvent(Box<crate::models::CustomerCreatedWebhookEvent>),
-    CustomerUpdatedWebhookEvent(Box<crate::models::CustomerUpdatedWebhookEvent>),
-    DiscountCreatedWebhookEvent(Box<crate::models::DiscountCreatedWebhookEvent>),
-    DiscountDeletedWebhookEvent(Box<crate::models::DiscountDeletedWebhookEvent>),
-    DiscountUpdatedWebhookEvent(Box<crate::models::DiscountUpdatedWebhookEvent>),
-    DisputeAcceptedWebhookEvent(Box<crate::models::DisputeAcceptedWebhookEvent>),
-    DisputeCancelledWebhookEvent(Box<crate::models::DisputeCancelledWebhookEvent>),
-    DisputeChallengedWebhookEvent(Box<crate::models::DisputeChallengedWebhookEvent>),
-    DisputeExpiredWebhookEvent(Box<crate::models::DisputeExpiredWebhookEvent>),
-    DisputeLostWebhookEvent(Box<crate::models::DisputeLostWebhookEvent>),
-    DisputeOpenedWebhookEvent(Box<crate::models::DisputeOpenedWebhookEvent>),
-    DisputeWonWebhookEvent(Box<crate::models::DisputeWonWebhookEvent>),
-    DunningRecoveredWebhookEvent(Box<crate::models::DunningRecoveredWebhookEvent>),
-    DunningStartedWebhookEvent(Box<crate::models::DunningStartedWebhookEvent>),
-    EntitlementGrantCreatedWebhookEvent(Box<crate::models::EntitlementGrantCreatedWebhookEvent>),
-    EntitlementGrantDeliveredWebhookEvent(
-        Box<crate::models::EntitlementGrantDeliveredWebhookEvent>,
-    ),
-    EntitlementGrantFailedWebhookEvent(Box<crate::models::EntitlementGrantFailedWebhookEvent>),
-    EntitlementGrantRevokedWebhookEvent(Box<crate::models::EntitlementGrantRevokedWebhookEvent>),
-    InvoiceFinalizedWebhookEvent(Box<crate::models::InvoiceFinalizedWebhookEvent>),
-    InvoiceMarkedUncollectableWebhookEvent(
-        Box<crate::models::InvoiceMarkedUncollectableWebhookEvent>,
-    ),
-    InvoicePaidWebhookEvent(Box<crate::models::InvoicePaidWebhookEvent>),
-    InvoicePastDueWebhookEvent(Box<crate::models::InvoicePastDueWebhookEvent>),
-    InvoicePaymentFailedWebhookEvent(Box<crate::models::InvoicePaymentFailedWebhookEvent>),
-    InvoiceReopenedWebhookEvent(Box<crate::models::InvoiceReopenedWebhookEvent>),
-    InvoiceSentWebhookEvent(Box<crate::models::InvoiceSentWebhookEvent>),
-    InvoiceVoidedWebhookEvent(Box<crate::models::InvoiceVoidedWebhookEvent>),
-    LicenseKeyCreatedWebhookEvent(Box<crate::models::LicenseKeyCreatedWebhookEvent>),
-    PaymentCancelledWebhookEvent(Box<crate::models::PaymentCancelledWebhookEvent>),
-    PaymentFailedWebhookEvent(Box<crate::models::PaymentFailedWebhookEvent>),
-    PaymentProcessingWebhookEvent(Box<crate::models::PaymentProcessingWebhookEvent>),
-    PaymentSucceededWebhookEvent(Box<crate::models::PaymentSucceededWebhookEvent>),
-    PayoutCreatedWebhookEvent(Box<crate::models::PayoutCreatedWebhookEvent>),
-    PayoutFailedWebhookEvent(Box<crate::models::PayoutFailedWebhookEvent>),
-    PayoutInProgressWebhookEvent(Box<crate::models::PayoutInProgressWebhookEvent>),
-    PayoutOnHoldWebhookEvent(Box<crate::models::PayoutOnHoldWebhookEvent>),
-    PayoutSuccessWebhookEvent(Box<crate::models::PayoutSuccessWebhookEvent>),
-    ProductCreatedWebhookEvent(Box<crate::models::ProductCreatedWebhookEvent>),
-    ProductUpdatedWebhookEvent(Box<crate::models::ProductUpdatedWebhookEvent>),
-    RefundFailedWebhookEvent(Box<crate::models::RefundFailedWebhookEvent>),
-    RefundSucceededWebhookEvent(Box<crate::models::RefundSucceededWebhookEvent>),
-    SubscriptionActiveWebhookEvent(Box<crate::models::SubscriptionActiveWebhookEvent>),
-    SubscriptionCancelledWebhookEvent(Box<crate::models::SubscriptionCancelledWebhookEvent>),
-    SubscriptionExpiredWebhookEvent(Box<crate::models::SubscriptionExpiredWebhookEvent>),
-    SubscriptionFailedWebhookEvent(Box<crate::models::SubscriptionFailedWebhookEvent>),
-    SubscriptionOnHoldWebhookEvent(Box<crate::models::SubscriptionOnHoldWebhookEvent>),
-    SubscriptionPastDueWebhookEvent(Box<crate::models::SubscriptionPastDueWebhookEvent>),
-    SubscriptionPausedWebhookEvent(Box<crate::models::SubscriptionPausedWebhookEvent>),
-    SubscriptionPaymentMethodInactiveWebhookEvent(
-        Box<crate::models::SubscriptionPaymentMethodInactiveWebhookEvent>,
-    ),
-    SubscriptionPlanChangedWebhookEvent(Box<crate::models::SubscriptionPlanChangedWebhookEvent>),
-    SubscriptionReactivatedWebhookEvent(Box<crate::models::SubscriptionReactivatedWebhookEvent>),
-    SubscriptionRenewedWebhookEvent(Box<crate::models::SubscriptionRenewedWebhookEvent>),
-    SubscriptionUnpausedWebhookEvent(Box<crate::models::SubscriptionUnpausedWebhookEvent>),
-    SubscriptionUpcomingResumeWebhookEvent(
-        Box<crate::models::SubscriptionUpcomingResumeWebhookEvent>,
-    ),
-    SubscriptionUpdatePaymentMethodWebhookEvent(
-        Box<crate::models::SubscriptionUpdatePaymentMethodWebhookEvent>,
-    ),
-    SubscriptionUpdatedWebhookEvent(Box<crate::models::SubscriptionUpdatedWebhookEvent>),
-}
-
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct HeaderRetrieveResponse {
     pub headers: std::collections::HashMap<String, String>,
@@ -3999,6 +4252,7 @@ pub struct HeaderRetrieveResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum WebhookEventType {
     #[serde(rename = "payment.succeeded")]
     PaymentSucceeded,
@@ -4148,6 +4402,7 @@ pub enum WebhookEventType {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WebhookPayload {
     pub business_id: String,
@@ -4156,6 +4411,7 @@ pub struct WebhookPayload {
     pub r#type: Box<crate::models::WebhookEventType>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Event {
     pub business_id: String,
@@ -4166,31 +4422,40 @@ pub struct Event {
     pub metadata: Option<std::collections::HashMap<String, serde_json::Value>>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EventInput {
     pub customer_id: String,
     pub event_id: String,
     pub event_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub timestamp: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct UsageEventIngestResponse {
     pub ingested_count: i64,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum Conjunction {
     #[serde(rename = "and")]
     And,
     #[serde(rename = "or")]
     Or,
+    #[default]
     #[serde(other)]
     Unknown,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum FilterOperator {
     #[serde(rename = "equals")]
     Equals,
@@ -4214,11 +4479,19 @@ pub enum FilterOperator {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum FilterType {
     List(Vec<serde_json::Value>),
     List2(Vec<crate::models::MeterFilter>),
 }
 
+impl Default for FilterType {
+    fn default() -> Self {
+        Self::List(Default::default())
+    }
+}
+
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Meter {
     pub id: String,
@@ -4233,18 +4506,26 @@ pub struct Meter {
     pub filter: Option<Box<crate::models::MeterFilter>>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MeterAggregation {
     pub r#type: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MeterFilter {
     pub clauses: Box<crate::models::FilterType>,
     pub conjunction: Box<crate::models::Conjunction>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BalanceLedgerEntry {
     pub id: String,
@@ -4262,14 +4543,21 @@ pub struct BalanceLedgerEntry {
     pub reference_object_id: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AutoTopUpRequest {
     pub enabled: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credits: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub max_refills_per_period: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub threshold: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AutoTopUpResponse {
     pub enabled: bool,
@@ -4279,6 +4567,7 @@ pub struct AutoTopUpResponse {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum CbbOverageBehavior {
     #[serde(rename = "forgive_at_reset")]
     ForgiveAtReset,
@@ -4292,6 +4581,7 @@ pub enum CbbOverageBehavior {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlement {
     pub id: String,
@@ -4315,6 +4605,7 @@ pub struct CreditEntitlement {
     pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementTranslation {
     pub locale: Box<crate::models::Locale>,
@@ -4323,11 +4614,13 @@ pub struct CreditEntitlementTranslation {
     pub unit: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementTranslationsListResponse {
     pub items: Vec<crate::models::CreditEntitlementTranslation>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CreditLedgerEntry {
     pub id: String,
@@ -4350,6 +4643,7 @@ pub struct CreditLedgerEntry {
     pub reference_type: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CustomerCreditBalance {
     pub id: String,
@@ -4363,6 +4657,7 @@ pub struct CustomerCreditBalance {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum LedgerEntryType {
     #[serde(rename = "credit")]
     Credit,
@@ -4372,6 +4667,7 @@ pub enum LedgerEntryType {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BalanceCreateLedgerEntryResponse {
     pub id: String,
@@ -4390,6 +4686,7 @@ pub struct BalanceCreateLedgerEntryResponse {
     pub reason: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BalanceListGrantsResponse {
     pub id: String,
@@ -4409,6 +4706,7 @@ pub struct BalanceListGrantsResponse {
     pub source_id: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Entitlement {
     pub id: String,
@@ -4424,6 +4722,7 @@ pub struct Entitlement {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum EntitlementIntegrationType {
     #[serde(rename = "discord")]
     Discord,
@@ -4447,6 +4746,7 @@ pub enum EntitlementIntegrationType {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Feature {
     pub feature_id: String,
@@ -4454,6 +4754,7 @@ pub struct Feature {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum FeatureType {
     #[serde(rename = "boolean")]
     Boolean,
@@ -4462,6 +4763,7 @@ pub enum FeatureType {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum GitHubPermission {
     #[serde(rename = "pull")]
     Pull,
@@ -4479,6 +4781,7 @@ pub enum GitHubPermission {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum IntegrationConfig {
     Variant0(serde_json::Value),
     Variant1(serde_json::Value),
@@ -4493,6 +4796,7 @@ pub enum IntegrationConfig {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum IntegrationConfigResponse {
     Variant0(serde_json::Value),
     Variant1(serde_json::Value),
@@ -4505,6 +4809,7 @@ pub enum IntegrationConfigResponse {
     Variant8(serde_json::Value),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementTranslation {
     pub locale: Box<crate::models::Locale>,
@@ -4515,16 +4820,19 @@ pub struct EntitlementTranslation {
     pub name: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementTranslationsListResponse {
     pub items: Vec<crate::models::EntitlementTranslation>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FileUploadResponse {
     pub file_id: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementGrant {
     pub id: String,
@@ -4551,6 +4859,7 @@ pub struct EntitlementGrant {
     pub subscription_id: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeyGrant {
     pub id: String,
@@ -4576,6 +4885,7 @@ impl std::fmt::Debug for LicenseKeyGrant {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollection {
     pub id: String,
@@ -4593,6 +4903,7 @@ pub struct ProductCollection {
     pub proration_billing_mode_on_upgrade: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionListResponse {
     pub id: String,
@@ -4605,6 +4916,7 @@ pub struct ProductCollectionListResponse {
     pub image: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionUnarchiveResponse {
     pub collection_id: String,
@@ -4612,25 +4924,36 @@ pub struct ProductCollectionUnarchiveResponse {
     pub message: String,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionUpdateImagesResponse {
     pub url: String,
     pub image_id: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GroupProduct {
     pub product_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionGroupDetails {
     pub products: Vec<crate::models::GroupProduct>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub group_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionGroupResponse {
     pub group_id: String,
@@ -4639,6 +4962,7 @@ pub struct ProductCollectionGroupResponse {
     pub group_name: Option<String>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionProduct {
     pub id: String,
@@ -4662,6 +4986,7 @@ pub struct ProductCollectionProduct {
 pub type ItemCreateResponse = Vec<crate::models::ProductCollectionProduct>;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum ModerationCategory {
     #[serde(rename = "violent_crimes")]
     ViolentCrimes,
@@ -4701,6 +5026,7 @@ pub enum ModerationCategory {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ModerationCategoryProvenance {
     pub child_sexual_exploitation: Box<crate::models::ModerationProvenance>,
@@ -4722,6 +5048,7 @@ pub struct ModerationCategoryProvenance {
     pub violent_crimes: Box<crate::models::ModerationProvenance>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ModerationCategoryScores {
     pub child_sexual_exploitation: f64,
@@ -4744,6 +5071,7 @@ pub struct ModerationCategoryScores {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum ModerationDecision {
     #[serde(rename = "allow")]
     Allow,
@@ -4756,6 +5084,7 @@ pub enum ModerationDecision {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum ModerationProvenance {
     #[serde(rename = "targeted")]
     Targeted,
@@ -4765,6 +5094,7 @@ pub enum ModerationProvenance {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ModerationRetrieveUsageResponse {
     pub daily: Vec<serde_json::Value>,
@@ -4773,6 +5103,7 @@ pub struct ModerationRetrieveUsageResponse {
     pub unbilled_screens: i64,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ModerationScreenResponse {
     pub categories: Box<crate::models::ModerationCategoryScores>,
@@ -4788,6 +5119,7 @@ pub struct ModerationScreenResponse {
     pub triggered: Vec<crate::models::ModerationCategory>,
 }
 
+#[non_exhaustive]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct AppInstallationRetrieveSettingsResponse {
     pub action_needed: bool,
@@ -4817,6 +5149,7 @@ impl std::fmt::Debug for AppInstallationRetrieveSettingsResponse {
     }
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AuditEntry {
     pub id: String,
@@ -4839,6 +5172,7 @@ pub struct AuditEntry {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
 pub enum CredentialKind {
     #[serde(rename = "api_key")]
     APIKey,
@@ -4850,6 +5184,7 @@ pub enum CredentialKind {
     Unknown,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MeCredential {
     pub allowed_cidrs: Vec<String>,
@@ -4862,6 +5197,7 @@ pub struct MeCredential {
     pub never_expires: Option<bool>,
 }
 
+#[non_exhaustive]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MeResponse {
     pub business_id: String,
@@ -5406,6 +5742,9 @@ pub struct CheckoutSessionsCreateParams {
     pub subscription_data: Option<Box<crate::models::SubscriptionData>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5448,6 +5787,9 @@ pub struct PaymentsCreateParams {
     pub show_saved_payment_methods: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5500,85 +5842,225 @@ pub struct SubscriptionsCreateParams {
     pub tax_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trial_period_days: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionsUpdateParamsCreditEntitlementCartItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credit_entitlement_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub auto_top_up: Option<Box<crate::models::AutoTopUpRequest>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub credits_amount: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expires_after_days: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub low_balance_threshold_percent: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_rollover_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub overage_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub overage_limit: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_percentage: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_timeframe_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub auto_top_up: Option<Option<Box<crate::models::AutoTopUpRequest>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub credits_amount: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub expires_after_days: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub low_balance_threshold_percent: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub max_rollover_count: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub overage_enabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub overage_limit: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_enabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_percentage: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_timeframe_count: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_timeframe_interval: Option<Option<Box<crate::models::TimeInterval>>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionsUpdateParamsDisableOnDemand {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_billing_date: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct SubscriptionsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub billing: Option<Box<crate::models::BillingAddress>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cancel_at_next_billing_date: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cancel_reason: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cancellation_comment: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cancellation_feedback: Option<Box<crate::models::CancellationFeedback>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub billing: Option<Option<Box<crate::models::BillingAddress>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cancel_at_next_billing_date: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cancel_reason: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cancellation_comment: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cancellation_feedback: Option<Option<Box<crate::models::CancellationFeedback>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub credit_entitlement_cart:
-        Option<Vec<crate::models::SubscriptionsUpdateParamsCreditEntitlementCartItem>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub customer_business_name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub customer_name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub disable_on_demand: Option<Box<crate::models::SubscriptionsUpdateParamsDisableOnDemand>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<Box<crate::models::Metadata>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub next_billing_date: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pause: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pause_at_next_billing_date: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub resumes_at: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<Box<crate::models::SubscriptionStatus>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_period_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_period_interval: Option<Box<crate::models::TimeInterval>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tax_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub usage_threshold_amount: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub usage_threshold_failure_action: Option<Box<crate::models::UsageThresholdFailureAction>>,
+        Option<Option<Vec<crate::models::SubscriptionsUpdateParamsCreditEntitlementCartItem>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub customer_business_name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub customer_name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub disable_on_demand:
+        Option<Option<Box<crate::models::SubscriptionsUpdateParamsDisableOnDemand>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<Box<crate::models::Metadata>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub next_billing_date: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub pause: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub pause_at_next_billing_date: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub resumes_at: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub status: Option<Option<Box<crate::models::SubscriptionStatus>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub subscription_period_count: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub subscription_period_interval: Option<Option<Box<crate::models::TimeInterval>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tax_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub usage_threshold_amount: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub usage_threshold_failure_action:
+        Option<Option<Box<crate::models::UsageThresholdFailureAction>>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5589,6 +6071,9 @@ pub struct SubscriptionsChangePlanParamsInvoice {
     pub finalize: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_terms: Option<serde_json::Value>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5625,6 +6110,9 @@ pub struct SubscriptionsChangePlanParams {
     pub on_payment_failure: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub return_url: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5633,6 +6121,9 @@ pub struct SubscriptionsChargeParamsCustomerBalanceConfig {
     pub allow_customer_credits_purchase: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_customer_credits_usage: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5650,6 +6141,9 @@ pub struct SubscriptionsChargeParams {
     pub product_currency: Option<Box<crate::models::Currency>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub product_description: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5664,6 +6158,9 @@ pub struct SubscriptionsStartTrialParamsBillingAddress {
     pub street: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zipcode: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5690,6 +6187,9 @@ pub struct SubscriptionsStartTrialParams {
     pub tax_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trial_period_days: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5704,6 +6204,9 @@ pub struct InvoicesCreateParamsBillingAddress {
     pub street: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zipcode: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5712,6 +6215,9 @@ pub struct InvoicesCreateParamsDunning {
     pub reminders_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offsets_days: Option<Vec<i64>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5748,70 +6254,172 @@ pub struct InvoicesCreateParams {
     pub review_required: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct InvoicesUpdateParamsBillingAddress {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country: Option<Box<crate::models::CountryCode>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub city: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub state: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub street: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub zipcode: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub city: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub state: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub street: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub zipcode: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct InvoicesUpdateParamsDunning {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reminders_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub offsets_days: Option<Vec<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub offsets_days: Option<Option<Vec<i64>>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct InvoicesUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub billing_address: Option<Box<crate::models::InvoicesUpdateParamsBillingAddress>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cc_emails: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub collection_method: Option<Box<crate::models::CollectionMethod>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub currency: Option<Box<crate::models::Currency>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub customer_email: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub customer_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub discount_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub due_at: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub dunning: Option<Box<crate::models::InvoicesUpdateParamsDunning>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub items: Option<Vec<serde_json::Value>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub memo: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<Box<crate::models::Metadata>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub payment_method_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub payment_terms: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub review_required: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tax_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub billing_address: Option<Option<Box<crate::models::InvoicesUpdateParamsBillingAddress>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cc_emails: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub collection_method: Option<Option<Box<crate::models::CollectionMethod>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub currency: Option<Option<Box<crate::models::Currency>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub customer_email: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub customer_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub discount_ids: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub due_at: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub dunning: Option<Option<Box<crate::models::InvoicesUpdateParamsDunning>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub items: Option<Option<Vec<serde_json::Value>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub memo: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<Box<crate::models::Metadata>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub payment_method_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub payment_terms: Option<Option<serde_json::Value>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub review_required: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tax_id: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct InvoicesAddNoteParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5822,6 +6430,9 @@ pub struct InvoicesFinalizeParams {
     pub customer_email: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub send: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5836,6 +6447,9 @@ pub struct InvoicesPreviewParamsBillingAddress {
     pub street: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zipcode: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5844,6 +6458,9 @@ pub struct InvoicesPreviewParamsDunning {
     pub reminders_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offsets_days: Option<Vec<i64>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5880,6 +6497,9 @@ pub struct InvoicesPreviewParams {
     pub review_required: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5888,6 +6508,9 @@ pub struct InvoicesUpdateDunningParams {
     pub action: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offsets_days: Option<Vec<i64>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -5896,6 +6519,9 @@ pub struct LicensesActivateParams {
     pub license_key: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for LicensesActivateParams {
@@ -5916,6 +6542,9 @@ pub struct LicensesDeactivateParams {
     pub license_key: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub license_key_instance_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for LicensesDeactivateParams {
@@ -5936,6 +6565,9 @@ pub struct LicensesValidateParams {
     pub license_key: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub license_key_instance_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for LicensesValidateParams {
@@ -5966,6 +6598,9 @@ pub struct LicenseKeysCreateParams {
     pub external_license_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subscription_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for LicenseKeysCreateParams {
@@ -5982,20 +6617,39 @@ impl std::fmt::Debug for LicenseKeysCreateParams {
     }
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeysUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub activations_limit: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub disabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub activations_limit: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub disabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub expires_at: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LicenseKeyInstancesUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6010,6 +6664,9 @@ pub struct CustomersCreateParams {
     pub phone_number: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_locale: Option<Box<crate::models::Locale>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for CustomersCreateParams {
@@ -6027,18 +6684,42 @@ impl std::fmt::Debug for CustomersCreateParams {
     }
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CustomersUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub email: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<Box<crate::models::Metadata>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub phone_number: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub preferred_locale: Option<Box<crate::models::Locale>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub email: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<Box<crate::models::Metadata>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub phone_number: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub preferred_locale: Option<Option<Box<crate::models::Locale>>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for CustomersUpdateParams {
@@ -6068,6 +6749,18 @@ pub struct CustomersWalletsLedgerEntriesCreateParams {
     pub idempotency_key: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct BlocklistCustomersNotesUpdateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6078,6 +6771,9 @@ pub struct RefundsCreateParamsItemsItem {
     pub amount: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_inclusive: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6092,6 +6788,9 @@ pub struct RefundsCreateParams {
     pub metadata: Option<Box<crate::models::Metadata>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6106,6 +6805,9 @@ pub struct DisputesChallengeParams {
     pub reason_to_win: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6114,6 +6816,9 @@ pub struct ProductsCreateParamsDigitalProductDelivery {
     pub external_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6151,71 +6856,181 @@ pub struct ProductsCreateParams {
     pub pricing_mode: Option<Box<crate::models::PricingMode>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub receipt_note: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductsUpdateParamsDigitalProductDelivery {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub external_url: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub files: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub instructions: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub external_url: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub files: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub instructions: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub addons: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub brand_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub credit_entitlements: Option<Vec<crate::models::AttachCreditEntitlement>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub addons: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub brand_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub credit_entitlements: Option<Option<Vec<crate::models::AttachCreditEntitlement>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub digital_product_delivery:
-        Option<Box<crate::models::ProductsUpdateParamsDigitalProductDelivery>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub entitlements: Option<Vec<crate::models::AttachProductEntitlement>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub image_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub license_key_activation_message: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub license_key_activations_limit: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub license_key_duration: Option<Box<crate::models::LicenseKeyDuration>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub license_key_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<Box<crate::models::Metadata>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price: Option<Box<crate::models::Price>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pricing_mode: Option<Box<crate::models::PricingMode>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub receipt_note: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tax_category: Option<Box<crate::models::TaxCategory>>,
+        Option<Option<Box<crate::models::ProductsUpdateParamsDigitalProductDelivery>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub entitlements: Option<Option<Vec<crate::models::AttachProductEntitlement>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub image_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub license_key_activation_message: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub license_key_activations_limit: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub license_key_duration: Option<Option<Box<crate::models::LicenseKeyDuration>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub license_key_enabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<Box<crate::models::Metadata>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub price: Option<Option<Box<crate::models::Price>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub pricing_mode: Option<Option<Box<crate::models::PricingMode>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub receipt_note: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tax_category: Option<Option<Box<crate::models::TaxCategory>>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductsUpdateFilesParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_name: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductsTranslationsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub receipt_note: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub receipt_note: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6224,6 +7039,9 @@ pub struct ProductsShortLinksCreateParams {
     pub slug: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub static_checkout_params: Option<std::collections::HashMap<String, String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6234,12 +7052,23 @@ pub struct ProductsLocalizedPricesCreateParams {
     pub currency: Option<Box<crate::models::Currency>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country_code: Option<Box<crate::models::CountryCode>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductsLocalizedPricesUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub amount: Option<i64>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub amount: Option<Option<i64>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6252,6 +7081,9 @@ pub struct DiscountsCreateParamsCurrencyOptionsItem {
     pub max_amount_possible: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub minimum_subtotal: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6284,50 +7116,131 @@ pub struct DiscountsCreateParams {
     pub subscription_cycles: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage_limit: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct DiscountsUpdateParamsCurrencyOptionsItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub currency: Option<Box<crate::models::Currency>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_default: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_amount_possible: Option<i64>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub max_amount_possible: Option<Option<i64>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub minimum_subtotal: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
+}
+
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct DiscountsUpdateParams {
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub amount: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub code: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub currency_options:
+        Option<Option<Vec<crate::models::DiscountsUpdateParamsCurrencyOptionsItem>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub customer_eligibility: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub expires_at: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<Box<crate::models::Metadata>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub per_customer_usage_limit: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub preserve_on_plan_change: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub restricted_to: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub starts_at: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub subscription_cycles: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub r#type: Option<Option<Box<crate::models::DiscountType>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub usage_limit: Option<Option<i64>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct DiscountsUpdateParams {
+pub struct DiscountsCustomersAttachParams {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub amount: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub code: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub currency_options: Option<Vec<crate::models::DiscountsUpdateParamsCurrencyOptionsItem>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub customer_eligibility: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<Box<crate::models::Metadata>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub per_customer_usage_limit: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub preserve_on_plan_change: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub restricted_to: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub starts_at: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_cycles: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<Box<crate::models::DiscountType>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub usage_limit: Option<i64>,
+    pub customer_ids: Option<Vec<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6352,40 +7265,103 @@ pub struct AddonsCreateParams {
     pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trial_billing: Option<Box<crate::models::AddonTrialBilling>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AddonsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub currency: Option<Box<crate::models::Currency>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub image_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_quantity: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub min_quantity: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price_tiers: Option<Vec<crate::models::AddonPriceTier>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pricing_model: Option<Box<crate::models::AddonPricingModel>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tax_category: Option<Box<crate::models::TaxCategory>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_billing: Option<Box<crate::models::AddonTrialBilling>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub currency: Option<Option<Box<crate::models::Currency>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub image_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub max_quantity: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub min_quantity: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub price: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub price_tiers: Option<Option<Vec<crate::models::AddonPriceTier>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub pricing_model: Option<Option<Box<crate::models::AddonPricingModel>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tax_category: Option<Option<Box<crate::models::TaxCategory>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub trial_billing: Option<Option<Box<crate::models::AddonTrialBilling>>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AddonsTranslationsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6400,38 +7376,84 @@ pub struct BrandsCreateParams {
     pub support_email: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct BrandsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub image_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub statement_descriptor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub support_email: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub image_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub statement_descriptor: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub support_email: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub url: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct BrandsArchiveParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub move_products_to: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct BrandsPoliciesUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub terms_of_service: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub privacy_policy: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub refund_policy: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub privacy_policy: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub refund_policy: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6452,6 +7474,9 @@ pub struct WebhooksCreateParams {
     pub metadata: Option<std::collections::HashMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rate_limit: Option<i64>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for WebhooksCreateParams {
@@ -6469,26 +7494,57 @@ impl std::fmt::Debug for WebhooksCreateParams {
     }
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct WebhooksUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub disabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub filter_types: Option<Vec<crate::models::WebhookEventType>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<std::collections::HashMap<String, String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rate_limit: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub disabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub filter_types: Option<Option<Vec<crate::models::WebhookEventType>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<std::collections::HashMap<String, String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rate_limit: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub url: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct WebhooksHeadersUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub headers: Option<std::collections::HashMap<String, String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for WebhooksHeadersUpdateParams {
@@ -6503,6 +7559,9 @@ impl std::fmt::Debug for WebhooksHeadersUpdateParams {
 pub struct UsageEventsIngestParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub events: Option<Vec<crate::models::EventInput>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6519,24 +7578,55 @@ pub struct MetersCreateParams {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<Box<crate::models::MeterFilter>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct MetersUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub measurement_unit: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub measurement_unit: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct MetersTranslationsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6571,46 +7661,121 @@ pub struct CreditEntitlementsCreateParams {
     pub rollover_timeframe_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub currency: Option<Box<crate::models::Currency>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expires_after_days: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_rollover_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub overage_behavior: Option<Box<crate::models::CbbOverageBehavior>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub overage_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub overage_limit: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price_per_unit: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_percentage: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_timeframe_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rollover_timeframe_interval: Option<Box<crate::models::TimeInterval>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub unit: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub currency: Option<Option<Box<crate::models::Currency>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub expires_after_days: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub max_rollover_count: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub overage_behavior: Option<Option<Box<crate::models::CbbOverageBehavior>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub overage_enabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub overage_limit: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub price_per_unit: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_enabled: Option<Option<bool>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_percentage: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_timeframe_count: Option<Option<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rollover_timeframe_interval: Option<Option<Box<crate::models::TimeInterval>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub unit: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CreditEntitlementsTranslationsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub unit: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub unit: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6627,6 +7792,9 @@ pub struct CreditEntitlementsBalancesCreateLedgerEntryParams {
     pub metadata: Option<Box<crate::models::Metadata>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6641,30 +7809,73 @@ pub struct EntitlementsCreateParams {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Box<crate::models::Metadata>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub integration_config: Option<Box<crate::models::IntegrationConfig>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<Box<crate::models::Metadata>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub integration_config: Option<Option<Box<crate::models::IntegrationConfig>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub metadata: Option<Option<Box<crate::models::Metadata>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementsTranslationsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub activation_message: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub instructions: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub activation_message: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub instructions: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6673,20 +7884,43 @@ pub struct EntitlementsGrantsCreateParams {
     pub customer_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subscription_id: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementsGrantsUpdateParamsLicenseKey {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub external_license_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub external_license_id: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EntitlementsGrantsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub license_key: Option<Box<crate::models::EntitlementsGrantsUpdateParamsLicenseKey>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub license_key: Option<Option<Box<crate::models::EntitlementsGrantsUpdateParamsLicenseKey>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub subscription_id: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6697,6 +7931,9 @@ pub struct EntitlementsGrantsFulfillLicenseKeyParams {
     pub activations_limit: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 impl std::fmt::Debug for EntitlementsGrantsFulfillLicenseKeyParams {
@@ -6729,38 +7966,97 @@ pub struct ProductCollectionsCreateParams {
     pub proration_billing_mode_on_downgrade: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proration_billing_mode_on_upgrade: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub brand_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub effective_at_on_downgrade: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub effective_at_on_upgrade: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub group_order: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub image_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub on_payment_failure: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_billing_mode_on_downgrade: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_billing_mode_on_upgrade: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub brand_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub effective_at_on_downgrade: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub effective_at_on_upgrade: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub group_order: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub image_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub on_payment_failure: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub proration_billing_mode_on_downgrade: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub proration_billing_mode_on_upgrade: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionsTranslationsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub description: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<Option<String>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6771,28 +8067,53 @@ pub struct ProductCollectionsGroupsCreateParams {
     pub group_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
+/// `None` keeps a field. `Some(None)` sends `null`, which clears a field that can be empty.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionsGroupsUpdateParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub group_name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub product_order: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub group_name: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub product_order: Option<Option<Vec<String>>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::nullable::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub status: Option<Option<bool>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionsGroupsItemsCreateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub products: Option<Vec<crate::models::GroupProduct>>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProductCollectionsGroupsItemsUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<bool>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6803,4 +8124,7 @@ pub struct ModerationScreenParams {
     pub request_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
 }

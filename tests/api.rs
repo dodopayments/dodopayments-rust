@@ -3285,6 +3285,88 @@ async fn discounts_retrieve_reservations() {
 }
 
 #[tokio::test]
+async fn discounts_customers_list() {
+    let discount_id = "discount_id";
+    let query = r#"{"page_number":0,"page_size":0}"#;
+    let response = r#"{"items":[{"customer_id":"customer_id"}]}"#;
+    let (server, client) = setup(json_response(response)).await;
+    let result = client
+        .discounts()
+        .customers()
+        .list()
+        .discount_id(discount_id)
+        .query(parse(query))
+        .await
+        .expect("call succeeds");
+    assert_request(
+        &server,
+        Expected {
+            method: "GET",
+            path: "/discounts/discount_id/customers",
+            query: &[("page_number", "0"), ("page_size", "0")],
+            headers: &[],
+            body: None,
+        },
+    )
+    .await;
+    assert_eq!(normalized(result), normalized(parse::<Value>(response)));
+}
+
+#[tokio::test]
+async fn discounts_customers_attach() {
+    let discount_id = "discount_id";
+    let body = r#"{"customer_ids":["string"]}"#;
+    let response = r#"{"items":[{"customer_id":"customer_id"}]}"#;
+    let (server, client) = setup(json_response(response)).await;
+    let result = client
+        .discounts()
+        .customers()
+        .attach()
+        .discount_id(discount_id)
+        .body(parse(body))
+        .await
+        .expect("call succeeds");
+    assert_request(
+        &server,
+        Expected {
+            method: "POST",
+            path: "/discounts/discount_id/customers",
+            query: &[],
+            headers: &[],
+            body: Some(body),
+        },
+    )
+    .await;
+    assert_eq!(normalized(result), normalized(parse::<Value>(response)));
+}
+
+#[tokio::test]
+async fn discounts_customers_detach() {
+    let discount_id = "discount_id";
+    let customer_id = "customer_id";
+    let (server, client) = setup(ResponseTemplate::new(200)).await;
+    client
+        .discounts()
+        .customers()
+        .detach()
+        .discount_id(discount_id)
+        .customer_id(customer_id)
+        .await
+        .expect("call succeeds");
+    assert_request(
+        &server,
+        Expected {
+            method: "DELETE",
+            path: "/discounts/discount_id/customers/customer_id",
+            query: &[],
+            headers: &[],
+            body: None,
+        },
+    )
+    .await;
+}
+
+#[tokio::test]
 async fn addons_create() {
     let body = r#"{"currency":"AED","name":"name","tax_category":"digital_products","description":"description","max_quantity":0,"min_quantity":0,"price":0,"price_tiers":[{"min":0,"unit_price":0,"max":0}],"pricing_model":"flat","trial_billing":"at_trial_end"}"#;
     let response = r#"{"id":"id","business_id":"business_id","created_at":"2019-12-27T18:11:19.117Z","currency":"AED","min_quantity":0,"name":"name","price":0,"pricing_model":"flat","tax_category":"digital_products","trial_billing":"at_trial_end","updated_at":"2019-12-27T18:11:19.117Z","description":"description","image":"image","max_quantity":0,"price_tiers":[{"min":0,"unit_price":0,"max":0}]}"#;
