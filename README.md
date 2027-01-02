@@ -58,16 +58,13 @@ async fn main() -> dodopayments::Result<()> {
 }
 ```
 
-You can also configure the client explicitly. `Client::new` returns a `Result`, so unwrap it with `?` inside a function that returns `dodopayments::Result`:
+You can also configure the client explicitly. `Client::new` returns a `Result`:
 
 ```rust
 use dodopayments::{Client, ClientConfig};
 
-#[tokio::main]
-async fn main() -> dodopayments::Result<()> {
-    let client = Client::new(ClientConfig::new("https://live.dodopayments.com").with_api_key("My API Key"))?;
-    println!("{}", client.base_url());
-    Ok(())
+fn client() -> dodopayments::Result<Client> {
+    Client::new(ClientConfig::new("https://live.dodopayments.com").with_api_key("My API Key"))
 }
 ```
 
