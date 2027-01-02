@@ -74,7 +74,8 @@ impl Client {
     }
 
     /// Revokes the cached workload identity access token and clears the cache.
-    /// Does nothing if no token is cached.
+    /// Does nothing if no token is cached. If the revoke fails, the token stays in the cache, so you
+    /// can call this again.
     pub async fn revoke_workload_identity(&self) -> Result<()> {
         match &self.workload_identity {
             Some(cache) => cache.revoke(self).await,

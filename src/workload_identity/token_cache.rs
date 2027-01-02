@@ -112,15 +112,16 @@ impl TokenCache {
         Ok(access_token)
     }
 
+    /// Keeps the token when the revoke fails, so that the caller can revoke it again.
     pub(crate) async fn revoke(&self, client: &Client) -> Result<()> {
         let mut slot = self.token.lock().await;
-        let Some(cached) = slot.take() else {
+        let Some(cached) = slot.as_ref() else {
             return Ok(());
         };
         let request = client
             .token_request(crate::WORKLOAD_IDENTITY_REVOKE_PATH)
             .bearer_auth(&cached.access_token);
-        client
+        let result = client
             .send_token_request(request, |response| async {
                 if response.status().is_success() {
                     return Ok(Ok(()));
@@ -129,7 +130,12 @@ impl TokenCache {
                     token_endpoint_error(response, &cached.access_token).await
                 ))
             })
-            .await?
+            .await?;
+        // After a 401 the token is not valid, so there is nothing to revoke again.
+        if matches!(result, Ok(()) | Err(Error::Api { status: 401, .. })) {
+            *slot = None;
+        }
+        result
     }
 
     async fn exchange(&self, client: &Client) -> Result<CachedToken> {
