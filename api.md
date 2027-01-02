@@ -149,7 +149,7 @@ Methods:
 
 Methods:
 
-- <code title="post /blocklist/customers/{entry_id}/notes">client.blocklist().customers().notes().create().entry_id(entry_id: impl Into&lt;String&gt;).body(body: InvoicesAddNoteParams) -&gt; Result&lt;BlockedCustomerNote&gt;</code>
+- <code title="post /blocklist/customers/{entry_id}/notes">client.blocklist().customers().notes().create().entry_id(entry_id: impl Into&lt;String&gt;).body(body: BlocklistCustomersNotesCreateParams) -&gt; Result&lt;BlockedCustomerNote&gt;</code>
 - <code title="patch /blocklist/customers/{entry_id}/notes/{note_id}">client.blocklist().customers().notes().update().entry_id(entry_id: impl Into&lt;String&gt;).note_id(note_id: impl Into&lt;String&gt;).body(body: BlocklistCustomersNotesUpdateParams) -&gt; Result&lt;BlockedCustomerNote&gt;</code>
 
 # Refunds
