@@ -45,13 +45,13 @@ async fn main() -> dodopayments::Result<()> {
         .checkout_sessions()
         .create()
         .body(dodopayments::models::CheckoutSessionsCreateParams {
-                product_cart: Some(vec![dodopayments::models::ProductItemReq {
-                    product_id: "product_id".to_string(),
-                    quantity: 0,
-                    ..Default::default()
-                }]),
+            product_cart: Some(vec![dodopayments::models::ProductItemReq {
+                product_id: "product_id".to_string(),
+                quantity: 0,
                 ..Default::default()
-            })
+            }]),
+            ..Default::default()
+        })
         .await?;
     println!("{result:?}");
     Ok(())
@@ -148,13 +148,13 @@ let result = client
     .checkout_sessions()
     .create()
     .body(dodopayments::models::CheckoutSessionsCreateParams {
-            product_cart: Some(vec![dodopayments::models::ProductItemReq {
-                product_id: "product_id".to_string(),
-                quantity: 0,
-                ..Default::default()
-            }]),
+        product_cart: Some(vec![dodopayments::models::ProductItemReq {
+            product_id: "product_id".to_string(),
+            quantity: 0,
             ..Default::default()
-        })
+        }]),
+        ..Default::default()
+    })
     .await;
 
 match result {
