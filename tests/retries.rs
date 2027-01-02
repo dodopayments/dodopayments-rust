@@ -99,10 +99,7 @@ async fn response_that_does_not_fit_the_model_is_not_requested_again() {
         .query(serde_json::json!({}))
         .await
         .expect_err("the body is not JSON");
-    assert!(
-        matches!(&error, Error::Http(error) if error.is_decode()),
-        "{error:?}"
-    );
+    assert!(matches!(&error, Error::Decode(_)), "{error:?}");
     let requests = server.received_requests().await.expect("requests recorded");
     assert_eq!(requests.len(), 1);
 }

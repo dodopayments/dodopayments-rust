@@ -115,6 +115,102 @@ async fn required_header_is_sent_and_a_call_without_it_sends_no_request() {
 }
 
 #[tokio::test]
+async fn update_sends_null_to_clear_a_field_and_leaves_out_a_field_that_is_not_set() {
+    use dodopayments::models::SubscriptionsUpdateParams;
+
+    let (server, client) = setup(ResponseTemplate::new(400)).await;
+    let subscription_id = "subscription_id";
+    let expected = [
+        serde_json::json!({"customer_business_name":null}),
+        serde_json::json!({"customer_business_name":"a"}),
+        serde_json::json!({}),
+    ];
+    let typed = [Some(None), Some(Some("a".to_string())), None].map(|customer_business_name| {
+        SubscriptionsUpdateParams {
+            customer_business_name,
+            ..Default::default()
+        }
+    });
+    let parsed = expected
+        .clone()
+        .map(|json| serde_json::from_value(json).expect("body parses"));
+    for body in typed.into_iter().chain(parsed) {
+        let result = client
+            .subscriptions()
+            .update()
+            .subscription_id(subscription_id)
+            .body(body)
+            .await;
+        assert!(matches!(result, Err(Error::Api { status: 400, .. })));
+    }
+
+    let requests = server.received_requests().await.expect("requests recorded");
+    let sent: Vec<serde_json::Value> = requests
+        .iter()
+        .map(|request| request.body_json().expect("body is JSON"))
+        .collect();
+    assert_eq!(sent, [expected.clone(), expected].concat());
+}
+
+/// The JSON `sent`, and the JSON that the model `T` of it gives.
+fn written<T: serde::de::DeserializeOwned + serde::Serialize>(
+    sent: serde_json::Value,
+) -> (serde_json::Value, serde_json::Value) {
+    let model: T = serde_json::from_value(sent.clone()).expect("model parses");
+    (sent, serde_json::to_value(model).expect("model serializes"))
+}
+
+#[test]
+fn optional_field_of_a_model_in_a_request_is_left_out_if_it_is_not_set() {
+    use dodopayments::models::*;
+
+    for (expected, written) in [
+        written::<CheckoutAddon>(serde_json::json!({"addon_id":"addon_id","quantity":0})),
+        written::<CheckoutSessionBillingAddress>(serde_json::json!({"country":"AF"})),
+        written::<CheckoutSessionCustomization>(serde_json::json!({})),
+        written::<CheckoutSessionFlags>(serde_json::json!({})),
+        written::<CheckoutSessionRequest>(
+            serde_json::json!({"product_cart":[{"product_id":"product_id","quantity":0}]}),
+        ),
+        written::<CustomField>(
+            serde_json::json!({"field_type":"text","key":"key","label":"label"}),
+        ),
+        written::<ProductItemReq>(serde_json::json!({"product_id":"product_id","quantity":0})),
+        written::<SubscriptionData>(serde_json::json!({})),
+        written::<ThemeConfig>(serde_json::json!({})),
+        written::<ThemeModeConfig>(serde_json::json!({})),
+        written::<BillingAddress>(serde_json::json!({"country":"AF"})),
+        written::<NewCustomer>(serde_json::json!({"email":"email"})),
+        written::<OneTimeProductCartItem>(
+            serde_json::json!({"product_id":"product_id","quantity":0}),
+        ),
+        written::<OnDemandSubscription>(serde_json::json!({"mandate_only":true})),
+        written::<UpdateSubscriptionPlanReq>(
+            serde_json::json!({"product_id":"product_id","proration_billing_mode":"prorated_immediately","quantity":0}),
+        ),
+        written::<EvidenceFileInput>(
+            serde_json::json!({"file_id":"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e","file_name":"file_name"}),
+        ),
+        written::<AddMeterToPrice>(serde_json::json!({"meter_id":"meter_id"})),
+        written::<AttachCreditEntitlement>(
+            serde_json::json!({"credit_entitlement_id":"credit_entitlement_id","credits_amount":"credits_amount"}),
+        ),
+        written::<AddonPriceTier>(serde_json::json!({"min":0,"unit_price":0})),
+        written::<EventInput>(
+            serde_json::json!({"customer_id":"customer_id","event_id":"event_id","event_name":"event_name"}),
+        ),
+        written::<MeterAggregation>(serde_json::json!({"type":"count"})),
+        written::<AutoTopUpRequest>(serde_json::json!({"enabled":true})),
+        written::<GroupProduct>(serde_json::json!({"product_id":"product_id"})),
+        written::<ProductCollectionGroupDetails>(
+            serde_json::json!({"products":[{"product_id":"product_id"}]}),
+        ),
+    ] {
+        assert_eq!(written, expected);
+    }
+}
+
+#[tokio::test]
 async fn query_list_is_sent_as_one_parameter_for_each_value() {
     let (server, client) = setup(ResponseTemplate::new(400)).await;
     let queries = [
