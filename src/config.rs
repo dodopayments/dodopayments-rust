@@ -6,6 +6,7 @@ use crate::workload_identity::WorkloadIdentity;
 
 /// Connection settings for the [`crate::Client`].
 #[derive(Clone)]
+#[non_exhaustive]
 pub struct ClientConfig {
     pub base_url: String,
     pub api_key: Option<String>,
@@ -13,6 +14,8 @@ pub struct ClientConfig {
     pub workload_identity: Option<WorkloadIdentity>,
     pub timeout: Duration,
     pub max_retries: u32,
+    /// Sends the requests. `None` gives a client with the TLS feature of this crate.
+    pub http_client: Option<reqwest::Client>,
 }
 
 impl fmt::Debug for ClientConfig {
@@ -23,6 +26,7 @@ impl fmt::Debug for ClientConfig {
             workload_identity,
             timeout,
             max_retries,
+            http_client,
         } = self;
         f.debug_struct("ClientConfig")
             .field("base_url", &hide_password(base_url))
@@ -30,6 +34,8 @@ impl fmt::Debug for ClientConfig {
             .field("workload_identity", workload_identity)
             .field("timeout", timeout)
             .field("max_retries", max_retries)
+            // Its own debug output shows its default headers, which can contain a secret.
+            .field("http_client", &http_client.as_ref().map(|_| "custom"))
             .finish()
     }
 }
@@ -40,8 +46,9 @@ impl ClientConfig {
             base_url: base_url.into(),
             api_key: None,
             workload_identity: None,
-            timeout: Duration::from_secs(30),
+            timeout: crate::DEFAULT_TIMEOUT,
             max_retries: 2,
+            http_client: None,
         }
     }
 
@@ -92,6 +99,13 @@ impl ClientConfig {
 
     pub fn with_max_retries(mut self, max_retries: u32) -> Self {
         self.max_retries = max_retries;
+        self
+    }
+
+    /// Sends the requests with your own client, for example to trust the certificate of a proxy. The
+    /// `timeout` of this config applies to each request, in place of the timeout of `http_client`.
+    pub fn with_http_client(mut self, http_client: reqwest::Client) -> Self {
+        self.http_client = Some(http_client);
         self
     }
 }

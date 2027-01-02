@@ -3,7 +3,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use super::rfc3339::parse_rfc3339;
 use super::sources::env_value;
-use super::{redact, SubjectTokenContext, SubjectTokenSource, WorkloadIdentity};
+use super::{redact, SubjectTokenSource, WorkloadIdentity};
 use crate::client::Client;
 use crate::error::{Error, Result};
 
@@ -118,8 +118,7 @@ impl TokenCache {
             return Ok(());
         };
         let request = client
-            .http_client()
-            .post(client.url(crate::WORKLOAD_IDENTITY_REVOKE_PATH))
+            .token_request(crate::WORKLOAD_IDENTITY_REVOKE_PATH)
             .bearer_auth(&cached.access_token);
         client
             .send_token_request(request, |response| async {
@@ -134,14 +133,10 @@ impl TokenCache {
     }
 
     async fn exchange(&self, client: &Client) -> Result<CachedToken> {
-        let context = SubjectTokenContext {
-            base_url: client.base_url().to_string(),
-            http: client.http_client().clone(),
-        };
+        let context = client.subject_token_context();
         let subject_token = self.provider.subject_token(context).await?;
         let request = client
-            .http_client()
-            .post(client.url(crate::WORKLOAD_IDENTITY_TOKEN_PATH))
+            .token_request(crate::WORKLOAD_IDENTITY_TOKEN_PATH)
             .json(&ExchangeRequest {
                 grant_type: GRANT_TYPE,
                 subject_token_type: SUBJECT_TOKEN_TYPE,
@@ -153,7 +148,9 @@ impl TokenCache {
                 if !response.status().is_success() {
                     return Ok(Err(token_endpoint_error(response, &subject_token).await));
                 }
-                response.json::<ExchangeResponse>().await.map(Ok)
+                // The body contains the token, so the error does not hold it.
+                let body = response.bytes().await?;
+                Ok(serde_json::from_slice::<ExchangeResponse>(&body).map_err(Error::from))
             })
             .await??;
         let lifetime = body
@@ -180,6 +177,7 @@ impl TokenCache {
 /// The message does not show `token`, also when the response repeats it.
 async fn token_endpoint_error(response: reqwest::Response, token: &str) -> Error {
     let status = response.status().as_u16();
+    let headers = Box::new(response.headers().clone());
     let body = redact(&response.text().await.unwrap_or_default(), token);
     let message = match serde_json::from_str::<OAuthError>(&body) {
         Ok(OAuthError {
@@ -187,7 +185,13 @@ async fn token_endpoint_error(response: reqwest::Response, token: &str) -> Error
             error_description: Some(description),
         }) => format!("{error}: {description}"),
         Ok(OAuthError { error, .. }) => error,
-        Err(_) => body,
+        Err(_) => body.clone(),
     };
-    Error::Api { status, message }
+    Error::Api {
+        status,
+        code: None,
+        message,
+        headers,
+        body,
+    }
 }

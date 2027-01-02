@@ -48,6 +48,12 @@ cargo run --example my_example
 
 The tests in `tests/` start their own mock server on the local machine. They need no API key.
 
+The crate in `tests/readme` compiles the Rust samples of the README:
+
+```sh
+cargo check --manifest-path tests/readme/Cargo.toml --target-dir target
+```
+
 ## Releases
 
 Releases are managed with [release-please](https://github.com/googleapis/release-please). Version bumps and changelog entries are derived from [Conventional Commits](https://www.conventionalcommits.org), so please format your commit messages accordingly.

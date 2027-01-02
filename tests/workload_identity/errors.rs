@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use dodopayments::{Client, ClientConfig, Error, WORKLOAD_IDENTITY_REVOKE_PATH};
 use serde_json::json;
 use wiremock::matchers::{method, path};
@@ -43,8 +45,14 @@ async fn exchange_invalid_grant_is_a_permission_error() {
         .expect_err("the exchange is refused");
 
     match error {
-        Error::Api { status, message } => {
+        Error::Api {
+            status,
+            code,
+            message,
+            ..
+        } => {
             assert_eq!(status, 403);
+            assert_eq!(code, None);
             assert_eq!(
                 message,
                 "invalid_grant: no mapping matches the token claims"
@@ -96,4 +104,30 @@ async fn token_endpoint_errors_do_not_show_the_token() {
         let output = format!("{error} {error:?}");
         assert!(!output.contains(token), "{output}");
     }
+}
+
+#[tokio::test]
+async fn timeout_of_the_config_applies_to_the_exchange_with_an_own_http_client() {
+    let server = MockServer::start().await;
+    exchange()
+        .respond_with(token_response("access-1", 3600).set_delay(Duration::from_secs(60)))
+        .mount(&server)
+        .await;
+    let config = ClientConfig::new(server.uri())
+        .with_workload_identity(workload_identity())
+        .with_http_client(reqwest::Client::new())
+        .with_timeout(Duration::from_millis(200))
+        .with_max_retries(0);
+    let client = Client::new(config).expect("client builds");
+
+    let call = client.send(client.request(reqwest::Method::GET, "/payments"));
+    let error = tokio::time::timeout(Duration::from_secs(20), call)
+        .await
+        .expect("the call ends")
+        .expect_err("no token arrives in time");
+
+    assert!(
+        matches!(&error, Error::Http(error) if error.is_timeout()),
+        "{error:?}"
+    );
 }

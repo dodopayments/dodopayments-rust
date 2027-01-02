@@ -36,6 +36,7 @@ pub fn github_actions(audience: Option<&str>) -> SubjectTokenSource {
             let response = context
                 .http
                 .get(url)
+                .timeout(context.timeout)
                 .header(
                     reqwest::header::AUTHORIZATION,
                     format!("bearer {request_token}"),
@@ -87,6 +88,7 @@ pub fn gcp(audience: Option<&str>) -> SubjectTokenSource {
             let response = context
                 .http
                 .get(GCP_IDENTITY_URL)
+                .timeout(context.timeout)
                 .query(&[("audience", audience.as_str()), ("format", "full")])
                 .header("Metadata-Flavor", "Google")
                 .send()
@@ -128,23 +130,30 @@ fn vercel_source(audience: Option<String>, exchange_url: String) -> SubjectToken
                 })
                 .send()
                 .await?;
-            let status = response.status().as_u16();
+            let status = response.status();
+            let headers = Box::new(response.headers().clone());
             let body = response.text().await?;
-            if !(200..300).contains(&status) {
-                let excerpt: String = redact(body.trim(), &base_token).chars().take(200).collect();
-                return Err(Error::Api {
-                    status,
-                    message: format!("the Vercel OIDC token exchange failed: {excerpt}"),
-                });
+            let error = |message, body| Error::Api {
+                status: status.as_u16(),
+                code: None,
+                message,
+                headers,
+                body,
+            };
+            if !status.is_success() {
+                let body = redact(body.trim(), &base_token);
+                let excerpt: String = body.chars().take(200).collect();
+                let message = format!("the Vercel OIDC token exchange failed: {excerpt}");
+                return Err(error(message, body));
             }
             serde_json::from_str::<VercelExchangeResponse>(&body)
                 .ok()
                 .and_then(|body| body.token)
                 .map(|token| token.trim().to_string())
                 .filter(|token| !token.is_empty())
-                .ok_or_else(|| Error::Api {
-                    status,
-                    message: "the Vercel OIDC token exchange response has no token".to_string(),
+                .ok_or_else(|| {
+                    let message = "the Vercel OIDC token exchange response has no token";
+                    error(message.to_string(), String::new())
                 })
         }
     })

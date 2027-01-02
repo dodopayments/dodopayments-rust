@@ -1,4 +1,6 @@
 /target
+/tests/readme/Cargo.lock
+/tests/readme/target
 
 .prism.log
 .stdy.log
