@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.137.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.136.2...v1.137.0) (2027-01-02)
+
+
+### Features
+
+* **client:** idempotency_key() sets the idempotency key of a call ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** if_match() sends the row version on the eight invoice methods that need it ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **webhooks:** client.webhooks().unwrap() verifies a webhook and returns its event. client.webhooks().unsafe_unwrap() reads an event without the check. UnwrapWebhookEvent and UnsafeUnwrapWebhookEvent are deprecated, use WebhookEvent ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+
+
+### Bug Fixes
+
+* **client:** an empty DODO_PAYMENTS_API_KEY counts as not set ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** debug output no longer shows the API key or the password of a base URL, and shows [REDACTED] for secrets, license keys, phone numbers and the headers of a webhook endpoint ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** escape the IDs in a path. If your code escapes IDs itself, remove that. An empty ID, "." and ".." are an error before the request ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** filters take more than one value ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** retry a call when the connection fails while the response body arrives ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** retry the workload identity token exchange after a 429 ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+* **client:** use a Retry-After header only from 0 to 60 seconds, and the normal back-off otherwise ([6a10b24](https://github.com/dodopayments/dodopayments-rust/commit/6a10b243533480f423264dbd8a6f810ec5e03c2d))
+
 ## [1.136.2](https://github.com/dodopayments/dodopayments-rust/compare/v1.136.1...v1.136.2) (2027-01-01)
 
 
