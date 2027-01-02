@@ -252,3 +252,72 @@ async fn revoke_sends_access_token_and_clears_cache() {
 
     assert_eq!(response.status(), 200);
 }
+
+fn revoke() -> wiremock::MockBuilder {
+    Mock::given(method("POST"))
+        .and(path(WORKLOAD_IDENTITY_REVOKE_PATH))
+        .and(header("authorization", "Bearer access-1"))
+}
+
+#[tokio::test]
+async fn failed_revoke_can_be_sent_again() {
+    let server = MockServer::start().await;
+    exchange()
+        .respond_with(token_response("access-1", 3600))
+        .expect(1)
+        .mount(&server)
+        .await;
+    api_call("access-1")
+        .respond_with(ResponseTemplate::new(200))
+        .mount(&server)
+        .await;
+    revoke()
+        .respond_with(ResponseTemplate::new(400))
+        .up_to_n_times(1)
+        .expect(1)
+        .mount(&server)
+        .await;
+    revoke()
+        .respond_with(ResponseTemplate::new(204))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let client = client(&server);
+    list_payments(&client).await;
+
+    client
+        .revoke_workload_identity()
+        .await
+        .expect_err("the first revoke is refused");
+    client
+        .revoke_workload_identity()
+        .await
+        .expect("the second revoke succeeds");
+}
+
+#[tokio::test]
+async fn revoke_of_a_token_that_is_not_valid_clears_the_cache() {
+    let server = MockServer::start().await;
+    exchange()
+        .respond_with(token_response("access-1", 3600))
+        .expect(2)
+        .mount(&server)
+        .await;
+    api_call("access-1")
+        .respond_with(ResponseTemplate::new(200))
+        .mount(&server)
+        .await;
+    revoke()
+        .respond_with(ResponseTemplate::new(401))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let client = client(&server);
+    list_payments(&client).await;
+
+    client
+        .revoke_workload_identity()
+        .await
+        .expect_err("the token is not valid");
+    list_payments(&client).await;
+}
