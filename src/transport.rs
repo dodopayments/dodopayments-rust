@@ -1,10 +1,24 @@
-use std::error::Error as _;
 use std::future::Future;
 
 use reqwest::{RequestBuilder, Response};
 
-use crate::error::{Error, Result};
+use crate::config::ClientConfig;
+use crate::error::{DecodeError, Error, Result};
 use crate::retry::{retry_delay, should_retry};
+
+/// The HTTP client of the config, or a new one with the TLS feature of this crate. The TLS library is
+/// set here, because another crate can turn on the other one in `reqwest`.
+pub(crate) fn http_client(config: &ClientConfig) -> Result<reqwest::Client> {
+    if let Some(http) = &config.http_client {
+        return Ok(http.clone());
+    }
+    let builder = reqwest::Client::builder().timeout(config.timeout);
+    #[cfg(feature = "rustls")]
+    let builder = builder.tls_backend_rustls();
+    #[cfg(all(feature = "native-tls", not(feature = "rustls")))]
+    let builder = builder.tls_backend_native();
+    Ok(builder.build()?)
+}
 
 /// Sends a request and reads its response with `read`. Each attempt covers both, so a response that
 /// is lost while `read` runs is requested again.
@@ -28,7 +42,7 @@ where
                 retry_delay(Some(response.headers()), attempt)
             }
             Ok(response) => match read(response).await {
-                Err(error) if can_retry && is_lost(&error) => retry_delay(None, attempt),
+                Err(_) if can_retry => retry_delay(None, attempt),
                 result => return Ok(result?),
             },
             Err(_) if can_retry => retry_delay(None, attempt),
@@ -39,27 +53,16 @@ where
     }
 }
 
-/// Whether `error` means that the response did not arrive. A response that arrived but does not fit
-/// the model has a `serde_json` error as its cause.
-fn is_lost(error: &reqwest::Error) -> bool {
-    let mut cause = error.source();
-    while let Some(error) = cause {
-        if error.is::<serde_json::Error>() {
-            return false;
-        }
-        cause = error.source();
-    }
-    true
-}
-
 /// Reads the JSON body of a success response.
 pub(crate) async fn json<T: serde::de::DeserializeOwned>(
     response: Response,
 ) -> reqwest::Result<Result<T>> {
-    match check_status(response).await {
-        Ok(response) => response.json().await.map(Ok),
-        Err(error) => Ok(Err(error)),
-    }
+    Ok(match bytes(response).await? {
+        Ok(body) => {
+            serde_json::from_slice(&body).map_err(|source| DecodeError::new(source, &body).into())
+        }
+        Err(error) => Err(error),
+    })
 }
 
 /// Reads the body of a success response as it is.
@@ -81,10 +84,9 @@ pub(crate) async fn check_status(response: Response) -> Result<Response> {
     if status.is_success() {
         return Ok(response);
     }
-    Err(Error::Api {
-        status: status.as_u16(),
-        message: response.text().await.unwrap_or_default(),
-    })
+    let headers = response.headers().clone();
+    let body = response.text().await.unwrap_or_default();
+    Err(Error::api(status, &headers, body))
 }
 
 /// Adds a new idempotency key to a request that is not a GET, unless the caller set one.
