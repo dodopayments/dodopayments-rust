@@ -15233,7 +15233,8 @@ impl WebhooksResource {
 }
 
 impl WebhooksResource {
-    /// Checks that a webhook has a valid signature and is at most 5 minutes old, and returns its event.
+    /// Checks that a webhook has a valid signature and a timestamp within 5 minutes of the current time,
+    /// and returns its event.
     ///
     /// - `payload`: the body of the request, exactly as it arrived.
     /// - `headers`: the headers of the request, for example a `&HeaderMap`.

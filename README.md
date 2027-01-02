@@ -272,16 +272,17 @@ let client = Client::new(
 
 ### Undocumented endpoints
 
-To call an endpoint not yet exposed as a typed method, use the low-level `request` builder, which applies authentication and the base URL:
+To call an endpoint not yet exposed as a typed method, use the low-level `request` builder, which applies authentication and the base URL. Send the request with `client.send`, which adds the retries, the idempotency key and the workload identity access token:
 
 ```rust
 use dodopayments::reqwest::Method;
 
-let response = client
-    .request(Method::GET, "/some/path")
-    .send()
-    .await?;
+let request = client.request(Method::GET, "/some/path");
+let response = client.send(request).await?;
+println!("{}", response.status());
 ```
+
+`client.send` returns each response as it is, so check its status. An error status is not an `Err`.
 
 ## Upgrade to 2.0
 
