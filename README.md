@@ -17,7 +17,7 @@ Or add it to your `Cargo.toml` manually:
 
 ```toml
 [dependencies]
-dodopayments = "1.137.0"
+dodopayments = "2.0.0"
 tokio = { version = "1", features = ["full"] }
 serde_json = "1"
 futures = "0.3"
