@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.0.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.137.0...v2.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **client:** Error::Api has code, headers and body. A response that does not fit its model is Error::Decode, and a webhook that is not valid is Error::Webhook. Error is non-exhaustive
+* **client:** an update can clear a field. A nullable field of an update is Option&lt;Option&lt;T&gt;&gt;, and Some(None) sends null
+* **client:** a new field or enum value no longer breaks your code. End a request struct with ..Default::default(), and give a match on an enum a _ arm. Response structs, ClientConfig and Environment are non-exhaustive
+* **client:** the default timeout is 60 seconds. It was 30
+* **webhooks:** UnwrapWebhookEvent and UnsafeUnwrapWebhookEvent are removed. Use WebhookEvent
+* **client:** the crate needs Rust 1.85 and uses reqwest 0.13, which it exports. It trusts the certificates of the system, so a minimal container image needs ca-certificates. "Upgrade to 2.0" in the README shows each change with code
+
+### Features
+
+* **api:** list, attach and detach the customers of a discount, with discounts().customers() ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **client:** a new field or enum value no longer breaks your code. End a request struct with ..Default::default(), and give a match on an enum a _ arm. Response structs, ClientConfig and Environment are non-exhaustive ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **client:** an update can clear a field. A nullable field of an update is Option&lt;Option&lt;T&gt;&gt;, and Some(None) sends null ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **client:** ClientConfig::with_http_client takes your own reqwest client, for example with a proxy or one more certificate. The native-tls feature uses the TLS library of the system ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **client:** Error::Api has code, headers and body. A response that does not fit its model is Error::Decode, and a webhook that is not valid is Error::Webhook. Error is non-exhaustive ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **client:** the crate needs Rust 1.85 and uses reqwest 0.13, which it exports. It trusts the certificates of the system, so a minimal container image needs ca-certificates. "Upgrade to 2.0" in the README shows each change with code ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **client:** the default timeout is 60 seconds. It was 30 ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+* **webhooks:** UnwrapWebhookEvent and UnsafeUnwrapWebhookEvent are removed. Use WebhookEvent ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+
+
+### Bug Fixes
+
+* **docs:** the samples in the README compile, and CI checks them ([7e9d65c](https://github.com/dodopayments/dodopayments-rust/commit/7e9d65c0057271d50e827245f4ab0b4fc1a8bf49))
+
 ## [1.137.0](https://github.com/dodopayments/dodopayments-rust/compare/v1.136.2...v1.137.0) (2027-01-02)
 
 
