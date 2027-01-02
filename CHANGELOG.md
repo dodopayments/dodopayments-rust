@@ -6,7 +6,7 @@
 ### ⚠ BREAKING CHANGES
 
 * **client:** Error::Api has code, headers and body. A response that does not fit its model is Error::Decode, and a webhook that is not valid is Error::Webhook. Error is non-exhaustive
-* **client:** an update can clear a field. A nullable field of an update is Option<Option<T>>, and Some(None) sends null
+* **client:** an update can clear a field. A nullable field of an update is Option&lt;Option&lt;T&gt;&gt;, and Some(None) sends null
 * **client:** a new field or enum value no longer breaks your code. End a request struct with ..Default::default(), and give a match on an enum a _ arm. Response structs, ClientConfig and Environment are non-exhaustive
 * **client:** the default timeout is 60 seconds. It was 30
 * **webhooks:** UnwrapWebhookEvent and UnsafeUnwrapWebhookEvent are removed. Use WebhookEvent
