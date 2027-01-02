@@ -2522,8 +2522,8 @@ async fn payouts_breakup_details_list() {
 #[tokio::test]
 async fn payouts_breakup_details_download_csv() {
     let payout_id = "payout_id";
-    let (server, client) = setup(ResponseTemplate::new(200)).await;
-    client
+    let (server, client) = setup(ResponseTemplate::new(200).set_body_string("Example data")).await;
+    let result = client
         .payouts()
         .breakup()
         .details()
@@ -2542,6 +2542,7 @@ async fn payouts_breakup_details_download_csv() {
         },
     )
     .await;
+    assert_eq!(result, b"Example data");
 }
 
 #[tokio::test]

@@ -6491,7 +6491,7 @@ impl PayoutsBreakupDetailsDownloadCsvBuilder {
         self
     }
 
-    pub async fn send(self) -> crate::error::Result<()> {
+    pub async fn send(self) -> crate::error::Result<Vec<u8>> {
         let client = self.client;
         let payout_id = self.payout_id.filter(|value| !value.is_empty()).ok_or(
             crate::error::Error::MissingPathParam {
@@ -6504,14 +6504,14 @@ impl PayoutsBreakupDetailsDownloadCsvBuilder {
             &[("payout_id", payout_id.as_str())],
         )?;
         let request = client.request(reqwest::Method::GET, &path);
-        client.handle_empty(request).await
+        client.handle_bytes(request).await
     }
 }
 
 impl std::future::IntoFuture for PayoutsBreakupDetailsDownloadCsvBuilder {
-    type Output = crate::error::Result<()>;
+    type Output = crate::error::Result<Vec<u8>>;
     type IntoFuture = std::pin::Pin<
-        Box<dyn std::future::Future<Output = crate::error::Result<()>> + Send + 'static>,
+        Box<dyn std::future::Future<Output = crate::error::Result<Vec<u8>>> + Send + 'static>,
     >;
 
     fn into_future(self) -> Self::IntoFuture {
