@@ -199,7 +199,7 @@ Methods:
 Methods:
 
 - <code title="get /payouts/{payout_id}/breakup/details">client.payouts().breakup().details().list().payout_id(payout_id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;DetailListResponse&gt;&gt;</code>
-- <code title="get /payouts/{payout_id}/breakup/details/csv">client.payouts().breakup().details().download_csv().payout_id(payout_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
+- <code title="get /payouts/{payout_id}/breakup/details/csv">client.payouts().breakup().details().download_csv().payout_id(payout_id: impl Into&lt;String&gt;) -&gt; Result&lt;Vec&lt;u8&gt;&gt;</code>
 - <code title="get /payouts/{payout_id}/breakup/details/xlsx">client.payouts().breakup().details().download_xlsx().payout_id(payout_id: impl Into&lt;String&gt;) -&gt; Result&lt;Vec&lt;u8&gt;&gt;</code>
 
 # Products
