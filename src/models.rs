@@ -1918,6 +1918,14 @@ pub struct BlockedCustomerNote {
 }
 
 #[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
+pub struct BlocklistNoteRequest {
+    pub note: String,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
+}
+
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NoteRequest {
     pub text: String,
     #[doc(hidden)]
@@ -2346,7 +2354,7 @@ pub struct Product {
     pub updated_at: String,
     pub addons: Option<Vec<String>>,
     pub description: Option<String>,
-    pub digital_product_delivery: Option<Box<crate::models::DigitalProductDelivery>>,
+    pub digital_product_delivery: Option<Box<crate::models::ProductDigitalDelivery>>,
     pub image: Option<String>,
     pub license_key_activation_message: Option<String>,
     pub license_key_activations_limit: Option<i64>,
@@ -2355,6 +2363,22 @@ pub struct Product {
     pub pricing_mode: Option<Box<crate::models::PricingMode>>,
     pub product_collection_id: Option<String>,
     pub receipt_note: Option<String>,
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProductDigitalDelivery {
+    pub external_url: Option<String>,
+    pub files: Option<Vec<crate::models::ProductDigitalDeliveryFile>>,
+    pub instructions: Option<String>,
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProductDigitalDeliveryFile {
+    pub file_id: String,
+    pub file_name: String,
+    pub url: String,
 }
 
 #[non_exhaustive]
@@ -6755,9 +6779,18 @@ pub struct CustomersWalletsLedgerEntriesCreateParams {
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct BlocklistCustomersNotesCreateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct BlocklistCustomersNotesUpdateParams {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
+    pub note: Option<String>,
     #[doc(hidden)]
     #[serde(skip)]
     pub _non_exhaustive: (),
