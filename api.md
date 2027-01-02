@@ -150,7 +150,7 @@ Methods:
 Methods:
 
 - <code title="post /blocklist/customers/{entry_id}/notes">client.blocklist().customers().notes().create().entry_id(entry_id: impl Into&lt;String&gt;).body(body: InvoicesAddNoteParams) -&gt; Result&lt;BlockedCustomerNote&gt;</code>
-- <code title="patch /blocklist/customers/{entry_id}/notes/{note_id}">client.blocklist().customers().notes().update().entry_id(entry_id: impl Into&lt;String&gt;).note_id(note_id: impl Into&lt;String&gt;).body(body: InvoicesAddNoteParams) -&gt; Result&lt;BlockedCustomerNote&gt;</code>
+- <code title="patch /blocklist/customers/{entry_id}/notes/{note_id}">client.blocklist().customers().notes().update().entry_id(entry_id: impl Into&lt;String&gt;).note_id(note_id: impl Into&lt;String&gt;).body(body: BlocklistCustomersNotesUpdateParams) -&gt; Result&lt;BlockedCustomerNote&gt;</code>
 
 # Refunds
 
@@ -263,6 +263,14 @@ Methods:
 - <code title="delete /discounts/{discount_id}">client.discounts().delete().discount_id(discount_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
 - <code title="get /discounts/code/{code}">client.discounts().retrieve_by_code().code(code: impl Into&lt;String&gt;) -&gt; Result&lt;Discount&gt;</code>
 - <code title="get /discounts/{discount_id}/reservations">client.discounts().retrieve_reservations().discount_id(discount_id: impl Into&lt;String&gt;) -&gt; Result&lt;DiscountRetrieveReservationsResponse&gt;</code>
+
+## Customers
+
+Methods:
+
+- <code title="get /discounts/{discount_id}/customers">client.discounts().customers().list().discount_id(discount_id: impl Into&lt;String&gt;).query(query: serde_json::Value) -&gt; Result&lt;DefaultPageNumberPagination&lt;DiscountCustomer&gt;&gt;</code>
+- <code title="post /discounts/{discount_id}/customers">client.discounts().customers().attach().discount_id(discount_id: impl Into&lt;String&gt;).body(body: DiscountsCustomersAttachParams) -&gt; Result&lt;CustomerAttachResponse&gt;</code>
+- <code title="delete /discounts/{discount_id}/customers/{customer_id}">client.discounts().customers().detach().discount_id(discount_id: impl Into&lt;String&gt;).customer_id(customer_id: impl Into&lt;String&gt;) -&gt; Result&lt;()&gt;</code>
 
 # Addons
 

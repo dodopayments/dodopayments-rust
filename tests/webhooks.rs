@@ -100,7 +100,7 @@ fn signed_webhook_gives_its_event_and_any_other_an_error() {
                 }
                 Err(error) => {
                     assert_eq!(case["valid"], false, "{name}: {error}");
-                    assert!(matches!(error, Error::Config(_)), "{name}: {error:?}");
+                    assert!(matches!(error, Error::Webhook(_)), "{name}: {error:?}");
                 }
             }
         }
@@ -145,7 +145,7 @@ fn signature_of_another_version_is_not_accepted() {
     let result = client()
         .webhooks()
         .unwrap(&webhook.payload, webhook.headers, Some(&webhook.key));
-    assert!(matches!(result, Err(Error::Config(_))), "{result:?}");
+    assert!(matches!(result, Err(Error::Webhook(_))), "{result:?}");
 }
 
 #[test]
@@ -202,9 +202,9 @@ fn webhook_key_comes_from_the_argument_or_the_environment() {
         assert_rejected(&signed, Some(key));
         assert_rejected(&forged, Some(key));
     }
-    for key in ["whsec_not-base64", "whsec_b3RoZXI="] {
-        assert_rejected(&signed, Some(key));
-    }
+    assert_rejected(&signed, Some("whsec_not-base64"));
+    let error = unwrap(&signed, Some("whsec_b3RoZXI=")).expect_err("the key is another one");
+    assert!(matches!(error, Error::Webhook(_)), "{error:?}");
 }
 
 #[test]

@@ -1,17 +1,27 @@
+use std::fmt;
 use std::future::Future;
 use std::sync::Arc;
 
 use crate::config::ClientConfig;
 use crate::error::{Error, Result};
 use crate::transport;
-use crate::workload_identity::TokenCache;
+use crate::workload_identity::{SubjectTokenContext, TokenCache};
 
 /// The top-level API client. Resource methods are generated onto this type.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Client {
     config: ClientConfig,
     http: reqwest::Client,
     workload_identity: Option<Arc<TokenCache>>,
+}
+
+impl fmt::Debug for Client {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Client")
+            .field("config", &self.config)
+            .field("workload_identity", &self.workload_identity)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Client {
@@ -21,7 +31,7 @@ impl Client {
                 "set api_key or workload_identity, not both".to_string(),
             ));
         }
-        let http = reqwest::Client::builder().timeout(config.timeout).build()?;
+        let http = transport::http_client(&config)?;
         let workload_identity = config
             .workload_identity
             .as_ref()
@@ -46,7 +56,10 @@ impl Client {
     /// Low-level escape hatch: build a request to an arbitrary path with auth applied.
     /// With workload identity, send the request with [`Client::send`] to add the access token.
     pub fn request(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
-        let req = self.http.request(method, self.url(path));
+        let req = self
+            .http
+            .request(method, self.url(path))
+            .timeout(self.config.timeout);
         match &self.config.api_key {
             Some(api_key) => req.bearer_auth(api_key),
             None => req,
@@ -69,7 +82,7 @@ impl Client {
         }
     }
 
-    pub(crate) fn url(&self, path: &str) -> String {
+    fn url(&self, path: &str) -> String {
         format!(
             "{}/{}",
             self.config.base_url.trim_end_matches('/'),
@@ -77,8 +90,18 @@ impl Client {
         )
     }
 
-    pub(crate) fn http_client(&self) -> &reqwest::Client {
-        &self.http
+    /// The data for a subject token source.
+    pub(crate) fn subject_token_context(&self) -> SubjectTokenContext {
+        SubjectTokenContext {
+            base_url: self.config.base_url.clone(),
+            http: self.http.clone(),
+            timeout: self.config.timeout,
+        }
+    }
+
+    /// Builds a request to a token endpoint, without the API key.
+    pub(crate) fn token_request(&self, path: &str) -> reqwest::RequestBuilder {
+        self.http.post(self.url(path)).timeout(self.config.timeout)
     }
 
     /// Sends a token endpoint request with the retry policy of each other request.

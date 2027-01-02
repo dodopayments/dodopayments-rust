@@ -60,9 +60,7 @@ pub(crate) fn verify<N: AsRef<str>, V: AsRef<[u8]>>(
     {
         return Ok(());
     }
-    Err(Error::Config(
-        "the webhook signature does not match".to_string(),
-    ))
+    Err(Error::Webhook("the signature does not match".to_string()))
 }
 
 fn signing_key(key: Option<&str>) -> Result<hmac::Key> {
@@ -83,20 +81,20 @@ fn signing_key(key: Option<&str>) -> Result<hmac::Key> {
 }
 
 fn missing_header(name: &str) -> Error {
-    Error::Config(format!("the webhook has no `{name}` header"))
+    Error::Webhook(format!("it has no `{name}` header"))
 }
 
 fn check_timestamp(timestamp: &[u8]) -> Result<()> {
     let sent = std::str::from_utf8(timestamp)
         .ok()
         .and_then(|seconds| seconds.parse::<u64>().ok())
-        .ok_or_else(|| Error::Config("the webhook timestamp is not a number".to_string()))?;
+        .ok_or_else(|| Error::Webhook("the timestamp is not a number".to_string()))?;
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());
     if now.abs_diff(sent) > TOLERANCE_SECONDS {
-        return Err(Error::Config(
-            "the webhook timestamp is more than 5 minutes from the current time".to_string(),
+        return Err(Error::Webhook(
+            "the timestamp is more than 5 minutes from the current time".to_string(),
         ));
     }
     Ok(())
