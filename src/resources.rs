@@ -5455,7 +5455,7 @@ pub struct BlocklistCustomersNotesUpdateBuilder {
     client: crate::Client,
     entry_id: Option<String>,
     note_id: Option<String>,
-    body: Option<crate::models::InvoicesAddNoteParams>,
+    body: Option<crate::models::BlocklistCustomersNotesUpdateParams>,
     idempotency_key: Option<String>,
 }
 
@@ -5473,7 +5473,7 @@ impl BlocklistCustomersNotesUpdateBuilder {
     }
 
     #[must_use = "setters return an updated request builder"]
-    pub fn body(mut self, body: crate::models::InvoicesAddNoteParams) -> Self {
+    pub fn body(mut self, body: crate::models::BlocklistCustomersNotesUpdateParams) -> Self {
         self.body = Some(body);
         self
     }
@@ -7974,6 +7974,13 @@ pub struct DiscountsResource {
 }
 
 impl DiscountsResource {
+    #[must_use = "resource accessors do nothing unless chained to a request"]
+    pub fn customers(&self) -> DiscountsCustomersResource {
+        DiscountsCustomersResource {
+            client: self.client.clone(),
+        }
+    }
+
     #[must_use = "request builders do nothing until you send or await them"]
     pub fn create(&self) -> DiscountsCreateBuilder {
         DiscountsCreateBuilder {
@@ -8395,6 +8402,249 @@ impl std::future::IntoFuture for DiscountsRetrieveReservationsBuilder {
                 > + Send
                 + 'static,
         >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct DiscountsCustomersResource {
+    client: crate::Client,
+}
+
+impl DiscountsCustomersResource {
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn list(&self) -> DiscountsCustomersListBuilder {
+        DiscountsCustomersListBuilder {
+            client: self.client.clone(),
+            discount_id: None,
+            query: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn attach(&self) -> DiscountsCustomersAttachBuilder {
+        DiscountsCustomersAttachBuilder {
+            client: self.client.clone(),
+            discount_id: None,
+            body: None,
+            idempotency_key: None,
+        }
+    }
+
+    #[must_use = "request builders do nothing until you send or await them"]
+    pub fn detach(&self) -> DiscountsCustomersDetachBuilder {
+        DiscountsCustomersDetachBuilder {
+            client: self.client.clone(),
+            discount_id: None,
+            customer_id: None,
+            idempotency_key: None,
+        }
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DiscountsCustomersListBuilder {
+    client: crate::Client,
+    discount_id: Option<String>,
+    query: Option<serde_json::Value>,
+}
+
+impl DiscountsCustomersListBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn discount_id(mut self, discount_id: impl Into<String>) -> Self {
+        self.discount_id = Some(discount_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn query(mut self, query: serde_json::Value) -> Self {
+        self.query = Some(query);
+        self
+    }
+
+    pub async fn send(
+        self,
+    ) -> crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::DiscountCustomer>,
+    > {
+        let client = self.client;
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "discounts.customers.list",
+                param: "discount_id",
+            },
+        )?;
+        let query = crate::query::params(self.query)?;
+        let path = build_path(
+            "/discounts/{discount_id}/customers",
+            &[("discount_id", discount_id.as_str())],
+        )?;
+        let request = client.request(reqwest::Method::GET, &path).query(&query);
+        let mut page = client.handle_response::<crate::models::DefaultPageNumberPagination<crate::models::DiscountCustomer>>(request).await?;
+        page.set_pagination_context(crate::pagination::PaginationContext::new(
+            client.clone(),
+            reqwest::Method::GET,
+            path,
+            query,
+        ));
+        Ok(page)
+    }
+}
+
+impl std::future::IntoFuture for DiscountsCustomersListBuilder {
+    type Output = crate::error::Result<
+        crate::models::DefaultPageNumberPagination<crate::models::DiscountCustomer>,
+    >;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<
+                        crate::models::DefaultPageNumberPagination<crate::models::DiscountCustomer>,
+                    >,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DiscountsCustomersAttachBuilder {
+    client: crate::Client,
+    discount_id: Option<String>,
+    body: Option<crate::models::DiscountsCustomersAttachParams>,
+    idempotency_key: Option<String>,
+}
+
+impl DiscountsCustomersAttachBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn discount_id(mut self, discount_id: impl Into<String>) -> Self {
+        self.discount_id = Some(discount_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn body(mut self, body: crate::models::DiscountsCustomersAttachParams) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<crate::models::CustomerAttachResponse> {
+        let client = self.client;
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "discounts.customers.attach",
+                param: "discount_id",
+            },
+        )?;
+        let body = self.body.ok_or(crate::error::Error::MissingBody {
+            operation: "discounts.customers.attach",
+        })?;
+        let path = build_path(
+            "/discounts/{discount_id}/customers",
+            &[("discount_id", discount_id.as_str())],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::POST, &path).json(&body),
+            self.idempotency_key,
+        );
+        client.handle_response(request).await
+    }
+}
+
+impl std::future::IntoFuture for DiscountsCustomersAttachBuilder {
+    type Output = crate::error::Result<crate::models::CustomerAttachResponse>;
+    type IntoFuture = std::pin::Pin<
+        Box<
+            dyn std::future::Future<
+                    Output = crate::error::Result<crate::models::CustomerAttachResponse>,
+                > + Send
+                + 'static,
+        >,
+    >;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Box::pin(self.send())
+    }
+}
+
+#[must_use = "request builders do nothing until you send or await them"]
+#[derive(Clone, Debug)]
+pub struct DiscountsCustomersDetachBuilder {
+    client: crate::Client,
+    discount_id: Option<String>,
+    customer_id: Option<String>,
+    idempotency_key: Option<String>,
+}
+
+impl DiscountsCustomersDetachBuilder {
+    #[must_use = "setters return an updated request builder"]
+    pub fn discount_id(mut self, discount_id: impl Into<String>) -> Self {
+        self.discount_id = Some(discount_id.into());
+        self
+    }
+
+    #[must_use = "setters return an updated request builder"]
+    pub fn customer_id(mut self, customer_id: impl Into<String>) -> Self {
+        self.customer_id = Some(customer_id.into());
+        self
+    }
+
+    /// Sets the idempotency key of this call. Without it, each call gets a new key.
+    #[must_use = "setters return an updated request builder"]
+    pub fn idempotency_key(mut self, idempotency_key: impl Into<String>) -> Self {
+        self.idempotency_key = Some(idempotency_key.into());
+        self
+    }
+
+    pub async fn send(self) -> crate::error::Result<()> {
+        let client = self.client;
+        let discount_id = self.discount_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "discounts.customers.detach",
+                param: "discount_id",
+            },
+        )?;
+        let customer_id = self.customer_id.filter(|value| !value.is_empty()).ok_or(
+            crate::error::Error::MissingPathParam {
+                operation: "discounts.customers.detach",
+                param: "customer_id",
+            },
+        )?;
+        let path = build_path(
+            "/discounts/{discount_id}/customers/{customer_id}",
+            &[
+                ("discount_id", discount_id.as_str()),
+                ("customer_id", customer_id.as_str()),
+            ],
+        )?;
+        let request = set_idempotency_key(
+            client.request(reqwest::Method::DELETE, &path),
+            self.idempotency_key,
+        );
+        client.handle_empty(request).await
+    }
+}
+
+impl std::future::IntoFuture for DiscountsCustomersDetachBuilder {
+    type Output = crate::error::Result<()>;
+    type IntoFuture = std::pin::Pin<
+        Box<dyn std::future::Future<Output = crate::error::Result<()>> + Send + 'static>,
     >;
 
     fn into_future(self) -> Self::IntoFuture {
@@ -14991,7 +15241,8 @@ impl WebhooksResource {
     ///
     /// # Errors
     ///
-    /// [`Error::Config`](crate::Error::Config) if the webhook or the key is not valid, and
+    /// [`Error::Webhook`](crate::Error::Webhook) if the webhook is not valid,
+    /// [`Error::Config`](crate::Error::Config) if the key is not valid, and
     /// [`Error::Json`](crate::Error::Json) if the payload does not fit the model of its event.
     pub fn unwrap<N: AsRef<str>, V: AsRef<[u8]>>(
         &self,
