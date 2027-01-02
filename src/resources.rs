@@ -5386,7 +5386,7 @@ impl BlocklistCustomersNotesResource {
 pub struct BlocklistCustomersNotesCreateBuilder {
     client: crate::Client,
     entry_id: Option<String>,
-    body: Option<crate::models::InvoicesAddNoteParams>,
+    body: Option<crate::models::BlocklistCustomersNotesCreateParams>,
     idempotency_key: Option<String>,
 }
 
@@ -5398,7 +5398,7 @@ impl BlocklistCustomersNotesCreateBuilder {
     }
 
     #[must_use = "setters return an updated request builder"]
-    pub fn body(mut self, body: crate::models::InvoicesAddNoteParams) -> Self {
+    pub fn body(mut self, body: crate::models::BlocklistCustomersNotesCreateParams) -> Self {
         self.body = Some(body);
         self
     }
