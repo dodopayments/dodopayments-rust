@@ -1918,8 +1918,16 @@ pub struct BlockedCustomerNote {
 }
 
 #[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
-pub struct NoteRequest {
+pub struct BlocklistNoteRequest {
     pub note: String,
+    #[doc(hidden)]
+    #[serde(skip)]
+    pub _non_exhaustive: (),
+}
+
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
+pub struct NoteRequest {
+    pub text: String,
     #[doc(hidden)]
     #[serde(skip)]
     pub _non_exhaustive: (),
