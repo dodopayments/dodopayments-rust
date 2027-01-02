@@ -11,6 +11,7 @@ mod token_cache;
 use std::fmt;
 use std::future::Future;
 use std::sync::Arc;
+use std::time::Duration;
 
 use futures::future::BoxFuture;
 
@@ -48,8 +49,9 @@ impl WorkloadIdentity {
 /// The data that a subject token source gets for each exchange.
 #[derive(Clone)]
 pub struct SubjectTokenContext {
-    base_url: String,
-    http: reqwest::Client,
+    pub(crate) base_url: String,
+    pub(crate) http: reqwest::Client,
+    pub(crate) timeout: Duration,
 }
 
 impl SubjectTokenContext {
@@ -57,7 +59,7 @@ impl SubjectTokenContext {
         &self.base_url
     }
 
-    /// The HTTP client of the SDK client, with its timeout.
+    /// The HTTP client of the SDK client. If you set your own, it has only the timeout that you gave it.
     pub fn http_client(&self) -> &reqwest::Client {
         &self.http
     }
@@ -151,6 +153,7 @@ mod tests {
         let context = SubjectTokenContext {
             base_url: "https://test.dodopayments.com/".to_string(),
             http: reqwest::Client::new(),
+            timeout: Duration::from_secs(1),
         };
         assert_eq!(context.default_audience(), "https://test.dodopayments.com");
     }

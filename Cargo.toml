@@ -1,8 +1,8 @@
 [package]
 name = "dodopayments"
-version = "1.137.0"
+version = "2.0.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.85"
 description = "The official Rust library for the Dodo Payments API"
 authors = ["Dodo Payments <support@dodopayments.com>"]
 license = "Apache-2.0"
@@ -14,16 +14,23 @@ keywords = ["sdk", "api", "dodopayments"]
 categories = ["api-bindings"]
 exclude = ["scripts/mock"]
 
+[features]
+default = ["rustls"]
+# TLS with rustls and the certificates of the system. With both features, the client uses rustls.
+rustls = ["reqwest/rustls"]
+# TLS with the library of the system, for example OpenSSL.
+native-tls = ["reqwest/native-tls"]
+
 [dependencies]
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query"] }
 tokio = { version = "1", features = ["time", "sync"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 futures = "0.3"
-rand = "0.9"
+rand = "0.10"
 httpdate = "1"
-base64 = "0.22"
+base64 = "0.23"
 ring = { version = "0.17", default-features = false }
 
 [dev-dependencies]
