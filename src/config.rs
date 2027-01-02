@@ -64,17 +64,21 @@ impl ClientConfig {
         if let Some(api_key) = env_value(crate::API_KEY_ENV) {
             return Ok(Self::new(base_url).with_api_key(api_key));
         }
-        let source = env_value(crate::IDENTITY_PROVIDER_ID_ENV)
-            .and_then(|_| crate::workload_identity::auto());
-        match source {
-            Some(source) => {
-                Ok(Self::new(base_url).with_workload_identity(WorkloadIdentity::new(source)))
-            }
-            None => Err(crate::error::Error::Config(format!(
+        if env_value(crate::IDENTITY_PROVIDER_ID_ENV).is_none() {
+            return Err(crate::error::Error::Config(format!(
                 "missing {} environment variable",
                 crate::API_KEY_ENV
-            ))),
+            )));
         }
+        let source = crate::workload_identity::auto().ok_or_else(|| {
+            crate::error::Error::Config(format!(
+                "{} is set, but no identity token was found for GitHub Actions, Terraform Cloud or \
+                 Kubernetes: set {}, or choose a source with ClientConfig::with_workload_identity",
+                crate::IDENTITY_PROVIDER_ID_ENV,
+                crate::IDENTITY_TOKEN_FILE_ENV
+            ))
+        })?;
+        Ok(Self::new(base_url).with_workload_identity(WorkloadIdentity::new(source)))
     }
 
     pub fn with_api_key(mut self, api_key: impl Into<String>) -> Self {
