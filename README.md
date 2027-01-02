@@ -115,6 +115,23 @@ loop {
 }
 ```
 
+### Webhooks
+
+`unwrap` checks the signature and the age of a webhook, and returns its event. Give it the body exactly as it arrived, not JSON that you parsed and wrote again. The key is the last argument. With `None`, the client reads it from the `DODO_PAYMENTS_WEBHOOK_KEY` environment variable:
+
+```rust
+use dodopayments::models::WebhookEvent;
+
+// In axum, for example, `headers` is a `HeaderMap` and `body` is a `Bytes`.
+match client.webhooks().unwrap(&body, &headers, None)? {
+    WebhookEvent::AbandonedCheckoutDetected(event) => println!("{event:?}"),
+    WebhookEvent::Unknown(event) => println!("unknown event type: {}", event["type"]),
+    _ => {}
+}
+```
+
+If `unwrap` returns an error, do not process the webhook, and answer with a `400`.
+
 ### Handling errors
 
 Every method returns a `dodopayments::Result<T>`. Failures are represented by the `dodopayments::Error` enum:
@@ -142,6 +159,19 @@ match result {
     }
     Err(err) => eprintln!("request failed: {err}"),
 }
+```
+
+### Idempotency
+
+Each call that is not a `GET` sends an idempotency key, and the retries of the call send the same key. If your own code can repeat a call, set the key yourself, so that the operation runs only once:
+
+```rust
+let result = client
+    .checkout_sessions()
+    .create()
+    .body(Default::default())
+    .idempotency_key("order-1234")
+    .await?;
 ```
 
 ### Timeouts
@@ -204,7 +234,7 @@ let client = Client::new(
 
 - Subject token sources in `workload_identity`: `github_actions`, `gitlab`, `terraform_cloud`, `gcp`, `vercel`, `vercel_with_audience`, `kubernetes`, `file`, `aws` (your function), `static_token`, and `auto`. `SubjectTokenSource::from_fn` accepts any async function.
 - `vercel` reads `VERCEL_OIDC_TOKEN_FILE` or `VERCEL_OIDC_TOKEN`. It exchanges that token at Vercel for a token with the Dodo Payments audience. The Dodo Payments API accepts only that audience.
-- Without `with_identity_provider_id`, the client reads `DODO_PAYMENTS_IDENTITY_PROVIDER_ID`. If `DODO_PAYMENTS_API_KEY` is not set and `DODO_PAYMENTS_IDENTITY_PROVIDER_ID` is set, `Client::from_env()` uses workload identity with `auto()`.
+- Without `with_identity_provider_id`, the client reads `DODO_PAYMENTS_IDENTITY_PROVIDER_ID`. If `DODO_PAYMENTS_API_KEY` is not set or is empty, and `DODO_PAYMENTS_IDENTITY_PROVIDER_ID` is set, `Client::from_env()` uses workload identity with `auto()`.
 - The client gets a new access token when 5 minutes or less remain. Concurrent requests share one exchange. After a `401`, the client gets a new token and retries the request once.
 - `client.revoke_workload_identity().await?` revokes the cached access token and clears the cache.
 - Do not set `with_api_key` and `with_workload_identity` together. `Client::new` returns `Error::Config`.
