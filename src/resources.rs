@@ -35,7 +35,7 @@ fn set_idempotency_key(
     key: Option<String>,
 ) -> reqwest::RequestBuilder {
     match key.filter(|key| !key.is_empty()) {
-        Some(key) => request.header("X-Idempotency-Key", key),
+        Some(key) => request.header("Idempotency-Key", key),
         None => request,
     }
 }

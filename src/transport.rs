@@ -97,8 +97,8 @@ pub(crate) fn with_idempotency_key(builder: RequestBuilder) -> Result<RequestBui
     let (http, request) = builder.build_split();
     let request = request?;
     let headers = request.headers();
-    // The API also reads `Idempotency-Key`, and that header wins.
-    let has_key = headers.contains_key(header) || headers.contains_key("idempotency-key");
+    // Most endpoints also read `X-Idempotency-Key`, so a caller can have set that one.
+    let has_key = headers.contains_key(header) || headers.contains_key("x-idempotency-key");
     let needs_key = request.method() != reqwest::Method::GET && !has_key;
     let builder = RequestBuilder::from_parts(http, request);
     if !needs_key {

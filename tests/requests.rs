@@ -66,7 +66,7 @@ async fn idempotency_key_of_the_caller_is_sent_on_each_attempt() {
     let keys: Vec<_> = requests
         .iter()
         .map(|request| {
-            request.headers["X-Idempotency-Key"]
+            request.headers["Idempotency-Key"]
                 .to_str()
                 .expect("key is text")
         })

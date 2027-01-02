@@ -7,7 +7,7 @@ use serde_json::json;
 use wiremock::matchers::{any, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const IDEMPOTENCY_HEADER: &str = "X-Idempotency-Key";
+const IDEMPOTENCY_HEADER: &str = "Idempotency-Key";
 
 fn client(server: &MockServer) -> Client {
     Client::new(ClientConfig::new(server.uri()).with_api_key("My API Key")).expect("client builds")
@@ -154,7 +154,7 @@ async fn get_requests_have_no_key() {
 
 #[tokio::test]
 async fn key_from_the_caller_is_kept_on_each_attempt() {
-    for header in [IDEMPOTENCY_HEADER, "Idempotency-Key"] {
+    for header in [IDEMPOTENCY_HEADER, "X-Idempotency-Key"] {
         let server = MockServer::start().await;
         respond_with(&server, unavailable()).await;
         let client = client(&server);

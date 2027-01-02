@@ -31,7 +31,7 @@ async fn assert_request(server: &MockServer, expected: Expected<'_>) {
     assert_eq!(query, expected_query);
     assert_eq!(request.headers["authorization"], "Bearer My API Key");
     assert_eq!(
-        request.headers.contains_key("X-Idempotency-Key"),
+        request.headers.contains_key("Idempotency-Key"),
         expected.method != "GET"
     );
     for (name, value) in expected.headers {
